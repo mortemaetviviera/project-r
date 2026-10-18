@@ -1,7 +1,16 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useViewTransitionNavigate } from '../utils/viewTransitionNavigate';
 import LogoIcon from '../components/LogoIcon';
 import { triggerHaptic } from '../utils/haptics';
+import { playTick } from '../utils/audio';
+import {
+  handlePointerMove,
+  handlePointerLeave,
+  handleMagneticMove,
+  handleMagneticLeave,
+} from '../utils/pointerMove';
+import { useStaggerReveal } from '../utils/useStaggerReveal';
+import { useTextDecrypt, useCountUp } from '../utils/motionEffects';
 import {
   GDU_DRIVE_URL,
   gduArchiveFiles,
@@ -88,12 +97,22 @@ const Icons = {
 };
 
 const LeadershipPage = () => {
+  const navigate = useViewTransitionNavigate();
+  const goBack = () => {
+    playTick();
+    triggerHaptic(12);
+    navigate(-1);
+  };
   const [activeYear, setActiveYear] = useState('2026');
+  const [hoveredDivision, setHoveredDivision] = useState(null);
+  const staggerContainerRef = useStaggerReveal([activeYear]);
+  const pageTitleText = useTextDecrypt('DEMM JADI WAKANIT');
 
   const activePrograms = activeYear === '2026' ? workPrograms2026 : workPrograms2025;
+  const animatedProkerCount = useCountUp(activePrograms.length);
 
   return (
-    <div className="leadership-page animate-fade-in">
+    <div ref={staggerContainerRef} className="leadership-page animate-fade-in">
       <img
         className="leadership-bg"
         src="/gambar-1.jpeg"
@@ -102,33 +121,37 @@ const LeadershipPage = () => {
       <div className="leadership-backdrop" />
 
       {/* Navigation Header */}
-      <div className="header-nav header-nav--split" style={{ width: '100%', maxWidth: '1100px', margin: '0 auto 2rem' }}>
-        <Link to="/" className="btn btn-secondary">
-          &larr; Balik ke Home
-        </Link>
+      <div className="header-nav header-nav--split">
+        <button
+          type="button"
+          onClick={goBack}
+          onPointerMove={handleMagneticMove}
+          onPointerLeave={handleMagneticLeave}
+          className="btn btn-secondary magnetic-btn"
+        >
+          &larr; balik ke page sebelumnya
+        </button>
         <LogoIcon size={36} staticColor={false} />
       </div>
 
       {/* Main Header */}
       <header className="leadership-header">
-        <div className="leadership-badge-tag">
-          <Icons.Shield size={14} /> PANDUAN STRATEGIS WAKIL KETUA UNIT
-        </div>
-        <h1 className="leadership-title">Jadi Wakanit Nieh</h1>
+        <h1 className="leadership-title">{pageTitleText}</h1>
         <p className="leadership-subtitle">
-          Pedoman taktis memimpin & mengawal <strong>Divisi Media</strong>, <strong>Divisi Informasi</strong>, dan <strong>Divisi Humas</strong> (total 20+ orang) tanpa pusing dan tanpa burnout.
+          Kalo kamu liat pages inih artinya... yeayyy congratzz luvvv. aku buat page ini buat ngebantu kamu nyusun gdu, nyari insight or others. tapi bukan berarti kamu gaa boleh nanya tentang infokom ke aku. in case aku lagi gaa bisa kamu buka inih dulu yaa tar baru tanya aku dulu gituh ehehe. keknya semua info dah ku masukin tapi in case ada yang terlewat tanya aku yaa. mmangad and gudluk ngejabat luvvv
         </p>
       </header>
 
       {/* Creative Bento Grid Architecture */}
       <div className="creative-bento-layout">
-        
+
         {/* Bento 1: Hero GDU Archive Card (Span 2) */}
-        <div className="bento-card bento-hero-archive">
+        <div
+          className="bento-card bento-hero-archive stagger-item"
+          onPointerMove={handlePointerMove}
+          onPointerLeave={handlePointerLeave}
+        >
           <div className="bento-card-meta">
-            <span className="bento-pill-tag">
-              <Icons.Folder size={12} /> ARSIP DOKUMEN RESMI GDU
-            </span>
             <span className="bento-badge-outline">DRIVE HIMASKOM</span>
           </div>
 
@@ -138,15 +161,29 @@ const LeadershipPage = () => {
           </p>
 
           <div className="bento-archive-files-row">
-            {gduArchiveFiles.map((file, idx) => (
-              <div key={idx} className="bento-file-mini-chip">
+            {gduArchiveFiles.map((file) => (
+              <div key={file.year} className="bento-file-mini-chip">
                 <div className="bento-file-mini-header">
                   <Icons.FileText size={16} />
                   <span className="bento-file-year">{file.year}</span>
                   <span className="bento-file-badge">{file.badge}</span>
                 </div>
-                <div className="bento-file-name">{file.name}</div>
-                <div className="bento-file-sub">{file.cabinet} &bull; {file.size}</div>
+                <div className="bento-file-kabinet">{file.kabinet}</div>
+                <div className="bento-file-pimpinan">
+                  <strong>Pimpinan:</strong> {file.leaders}
+                </div>
+                <div className="bento-file-focus">
+                  <strong>Fokus:</strong> {file.focus}
+                </div>
+                {file.highlights && (
+                  <ul className="bento-file-points">
+                    {file.highlights.map((pt, i) => (
+                      <li key={i}>
+                        <span className="bento-point-label">{pt.label}:</span> {pt.val}
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
             ))}
           </div>
@@ -156,7 +193,9 @@ const LeadershipPage = () => {
               href={GDU_DRIVE_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="bento-action-btn"
+              className="bento-action-btn magnetic-btn"
+              onPointerMove={handleMagneticMove}
+              onPointerLeave={handleMagneticLeave}
               onClick={() => triggerHaptic(15)}
             >
               <Icons.Folder size={18} />
@@ -167,12 +206,11 @@ const LeadershipPage = () => {
         </div>
 
         {/* Bento 2: 4 Values & Culture (Span 1) */}
-        <div className="bento-card bento-values-card">
-          <div className="bento-card-meta">
-            <span className="bento-pill-tag">
-              <Icons.Sparkle size={12} /> NILAI UNIT
-            </span>
-          </div>
+        <div
+          className="bento-card bento-values-card stagger-item"
+          onPointerMove={handlePointerMove}
+          onPointerLeave={handlePointerLeave}
+        >
           <h3 className="bento-card-title">4 Pilar Budaya 2026</h3>
           <p className="bento-card-desc-compact">
             Prinsip kerja tim Divisi Media, Informasi, dan Humas.
@@ -194,11 +232,12 @@ const LeadershipPage = () => {
         </div>
 
         {/* Bento 3: Cabinet Evolution Table (Span 3) */}
-        <div className="bento-card bento-cabinet-card">
+        <div
+          className="bento-card bento-cabinet-card stagger-item"
+          onPointerMove={handlePointerMove}
+          onPointerLeave={handlePointerLeave}
+        >
           <div className="bento-card-meta">
-            <span className="bento-pill-tag">
-              <Icons.Compare size={12} /> STRUKTUR & ESTAFET
-            </span>
             <span className="bento-badge-outline">2 GENERASI</span>
           </div>
           <h3 className="bento-card-title">Evolusi Kepengurusan Unit Infokom</h3>
@@ -230,15 +269,21 @@ const LeadershipPage = () => {
 
         {/* Full Row Header: 3 Divisi */}
         <div className="bento-full-row-header">
-          <span className="bento-pill-tag">
-            <Icons.Layers size={12} /> STRUKTUR INTERNAL 3 DIVISI
-          </span>
           <h2 className="bento-row-title">Peta Tanggung Jawab & Titik Rawan</h2>
         </div>
 
         {/* Bento 4: 3 Divisions Grid (Span 1 Each) */}
         {divisionsOverview.map((div) => (
-          <div key={div.id} className="bento-card bento-division-card">
+          <div
+            key={div.id}
+            className="bento-card bento-division-card stagger-item"
+            onPointerEnter={() => setHoveredDivision(div.id)}
+            onPointerMove={handlePointerMove}
+            onPointerLeave={(e) => {
+              setHoveredDivision(null);
+              handlePointerLeave(e);
+            }}
+          >
             <div className="bento-division-header">
               <div className="bento-division-icon">
                 <Icons.Layers size={22} />
@@ -280,7 +325,11 @@ const LeadershipPage = () => {
         </div>
 
         {/* Bento 5: Operational Pipeline (Span 3) */}
-        <div className="bento-card bento-pipeline-card">
+        <div
+          className="bento-card bento-pipeline-card stagger-item"
+          onPointerMove={handlePointerMove}
+          onPointerLeave={handlePointerLeave}
+        >
           <div className="bento-card-meta">
             <span className="bento-pill-tag">
               <Icons.Clock size={12} /> 4 TAHAP PIPELINE
@@ -293,16 +342,26 @@ const LeadershipPage = () => {
           </p>
 
           <div className="bento-pipeline-timeline">
-            {workflowPipeline.map((step, idx) => (
-              <div key={idx} className="bento-pipeline-step">
-                <div className="bento-pipeline-step-top">
-                  <span className="bento-pipeline-index">Langkah 0{idx + 1}</span>
-                  <span className="bento-pipeline-owner">{step.owner}</span>
+            <div className="pipeline-energy-track" aria-hidden="true">
+              <span className="pipeline-energy-packet" />
+            </div>
+            {workflowPipeline.map((step, idx) => {
+              const isLinked =
+                hoveredDivision && step.owner.toLowerCase().includes(hoveredDivision.toLowerCase());
+              return (
+                <div
+                  key={idx}
+                  className={`bento-pipeline-step ${isLinked ? 'is-linked-active' : ''}`}
+                >
+                  <div className="bento-pipeline-step-top">
+                    <span className="bento-pipeline-index">Langkah 0{idx + 1}</span>
+                    <span className="bento-pipeline-owner">{step.owner}</span>
+                  </div>
+                  <h4 className="bento-pipeline-name">{step.step}</h4>
+                  <p className="bento-pipeline-desc">{step.desc}</p>
                 </div>
-                <h4 className="bento-pipeline-name">{step.step}</h4>
-                <p className="bento-pipeline-desc">{step.desc}</p>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 
@@ -315,14 +374,18 @@ const LeadershipPage = () => {
         </div>
 
         {/* Bento 6: Work Programs Mosaic (Span 3) */}
-        <div className="bento-card bento-proker-card">
+        <div
+          className="bento-card bento-proker-card stagger-item"
+          onPointerMove={handlePointerMove}
+          onPointerLeave={handlePointerLeave}
+        >
           <div className="bento-proker-header-flex">
             <div>
               <div className="bento-card-meta" style={{ marginBottom: '0.4rem' }}>
                 <span className="bento-pill-tag">
                   <Icons.Target size={12} /> KATALOG PROKER
                 </span>
-                <span className="bento-badge-outline">{activePrograms.length} PROGRAM</span>
+                <span className="bento-badge-outline">{animatedProkerCount} PROGRAM</span>
               </div>
               <h3 className="bento-card-title">
                 {activeYear === '2026' ? 'Kabinet Eskalasi Karya (2026)' : 'Kabinet Sinergi Pradipa (2025)'}
@@ -337,8 +400,11 @@ const LeadershipPage = () => {
             <div className="bento-year-toggle">
               <button
                 type="button"
-                className={`bento-year-btn ${activeYear === '2026' ? 'active' : ''}`}
+                onPointerMove={handleMagneticMove}
+                onPointerLeave={handleMagneticLeave}
+                className={`bento-year-btn magnetic-btn ${activeYear === '2026' ? 'active' : ''}`}
                 onClick={() => {
+                  playTick();
                   triggerHaptic(10);
                   setActiveYear('2026');
                 }}
@@ -347,8 +413,11 @@ const LeadershipPage = () => {
               </button>
               <button
                 type="button"
-                className={`bento-year-btn ${activeYear === '2025' ? 'active' : ''}`}
+                onPointerMove={handleMagneticMove}
+                onPointerLeave={handleMagneticLeave}
+                className={`bento-year-btn magnetic-btn ${activeYear === '2025' ? 'active' : ''}`}
                 onClick={() => {
+                  playTick();
                   triggerHaptic(10);
                   setActiveYear('2025');
                 }}
@@ -358,15 +427,23 @@ const LeadershipPage = () => {
             </div>
           </div>
 
-          <div className="bento-proker-mosaic">
+          <div key={activeYear} className="bento-proker-mosaic">
             {activePrograms.map((proker, idx) => (
-              <div key={idx} className="bento-proker-tile">
+              <div
+                key={`${activeYear}-${idx}`}
+                className="bento-proker-tile stagger-item"
+                onPointerMove={handlePointerMove}
+                onPointerLeave={handlePointerLeave}
+              >
                 <div className="bento-proker-tile-header">
                   <span className="bento-scale-badge">{proker.scale}</span>
                   <span className="bento-budget-badge">{proker.budget}</span>
                 </div>
                 <h4 className="bento-proker-name">{proker.name}</h4>
                 <div className="bento-proker-pj">PJ: {proker.pj}</div>
+                <div className="bento-proker-tujuan">
+                  <strong>Tujuan:</strong> {proker.tujuan}
+                </div>
                 <div className="bento-proker-target">Target: {proker.target}</div>
               </div>
             ))}
@@ -383,7 +460,12 @@ const LeadershipPage = () => {
 
         {/* Bento 7: 5 Tactical Pillars (Span 3 Each) */}
         {leadershipPillars.map((pillar) => (
-          <div key={pillar.id} className="bento-card bento-pillar-card">
+          <div
+            key={pillar.id}
+            className="bento-card bento-pillar-card stagger-item"
+            onPointerMove={handlePointerMove}
+            onPointerLeave={handlePointerLeave}
+          >
             <div className="bento-pillar-header">
               <div>
                 <span className="bento-pill-tag" style={{ marginBottom: '0.4rem' }}>

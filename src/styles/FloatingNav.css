@@ -81,6 +81,7 @@
   text-decoration: none;
   transition: all 0.2s ease;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .floating-nav-link:hover {
@@ -192,65 +193,79 @@
   }
 
   .floating-nav-pill {
-    padding: 0.32rem 0.45rem;
+    padding: 0.28rem 0.35rem;
     box-shadow: 0 10px 36px rgba(0, 0, 0, 0.78);
     border: 1px solid rgba(255, 255, 255, 0.18);
     width: 100%;
     justify-content: space-between;
-    gap: 3px;
+    gap: 2px;
+    overflow: hidden;
+    border-radius: 9999px;
   }
 
   .floating-nav-links-track {
     display: flex;
     align-items: center;
-    justify-content: space-around;
+    justify-content: flex-start;
     flex: 1;
     min-width: 0;
-    gap: 3px;
+    gap: 1px;
   }
 
   .floating-nav-link {
-    flex: 1;
+    flex: 1 1 0;
     min-width: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 2px;
-    padding: 0.35rem 0.2rem;
-    min-height: 46px;
-    border-radius: 12px;
+    gap: 1px;
+    padding: 0.25rem 0.05rem;
+    min-height: 40px;
+    border-radius: 8px;
     white-space: nowrap;
+    overflow: hidden;
   }
 
   .nav-label {
-    font-size: 0.65rem;
+    font-size: 0.55rem;
     font-weight: 500;
-    letter-spacing: 0.2px;
+    letter-spacing: 0;
     line-height: 1.1;
     text-align: center;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: block;
+    width: 100%;
   }
 
   .nav-icon {
-    font-size: 1rem;
+    font-size: 0.85rem;
   }
 
   .floating-nav-logo-link {
-    padding: 0.15rem;
+    padding: 0.12rem;
     flex-shrink: 0;
   }
 
   .floating-nav-sound-btn {
     flex-shrink: 0;
-    padding: 0.35rem;
-    min-width: 34px;
-    min-height: 34px;
+    padding: 0.3rem;
+    min-width: 30px;
+    min-height: 30px;
     border-radius: 50%;
   }
 
   .floating-nav-divider {
     margin: 0;
     opacity: 0.6;
+  }
+}
+
+@media (max-width: 420px) {
+  .nav-progress-chip {
+    display: none;
   }
 }
 
@@ -268,4 +283,129 @@
     font-size: 0.6rem;
   }
 }
+
+/* ─── System 4: Dynamic Island Jelly Elastic Stretch ─── */
+.floating-nav-pill.jelly-forward {
+  animation: navJellyForward 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.floating-nav-pill.jelly-backward {
+  animation: navJellyBackward 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes navJellyForward {
+  0% {
+    transform: scale(1, 1) translateX(0);
+  }
+  35% {
+    transform: scale(1.06, 0.94) translateX(4px);
+  }
+  70% {
+    transform: scale(0.97, 1.02) translateX(-2px);
+  }
+  100% {
+    transform: scale(1, 1) translateX(0);
+  }
+}
+
+@keyframes navJellyBackward {
+  0% {
+    transform: scale(1, 1) translateX(0);
+  }
+  35% {
+    transform: scale(1.06, 0.94) translateX(-4px);
+  }
+  70% {
+    transform: scale(0.97, 1.02) translateX(2px);
+  }
+  100% {
+    transform: scale(1, 1) translateX(0);
+  }
+}
+
+/* ─── System 10: Audio-Visual Synesthesia Nav Indicator Flare ─── */
+.audio-pulse-active .floating-nav-link.active {
+  box-shadow: 0 0 22px var(--theme-accent-glow, rgba(164, 125, 171, 0.65));
+  border-color: var(--theme-accent, #A47DAB);
+}
+
+/* ─── Recommendation 7: FloatingNav Mini Audio Equalizer Visualizer ─── */
+.floating-nav-sound-btn {
+  gap: 4px;
+}
+
+.sound-eq-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 1.5px;
+  height: 11px;
+}
+
+.eq-bar {
+  width: 2px;
+  height: 3px;
+  border-radius: 1px;
+  background: currentColor;
+  transition: height 0.2s ease, background-color 0.2s ease;
+}
+
+.floating-nav-sound-btn.is-active .eq-bar {
+  background: var(--theme-accent, #EDB4C7);
+  animation: eqBarIdle 1.2s ease-in-out infinite alternate;
+}
+
+.floating-nav-sound-btn.is-active .eq-bar-2 {
+  animation-delay: 0.22s;
+}
+
+.floating-nav-sound-btn.is-active .eq-bar-3 {
+  animation-delay: 0.45s;
+}
+
+.audio-pulse-active .floating-nav-sound-btn.is-active .eq-bar {
+  height: 11px !important;
+  box-shadow: 0 0 6px var(--theme-accent, #EDB4C7);
+}
+
+@keyframes eqBarIdle {
+  0% { height: 3px; }
+  100% { height: 9px; }
+}
+
+/* ─── Recommendation 14: Bottom Nav Bar Dynamic Pill Squash & Stretch ─── */
+@media (max-width: 768px) {
+  .floating-nav-link.active {
+    animation: mobileNavPillRubberband 340ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .sound-eq-bars {
+    display: none;
+  }
+}
+
+@keyframes mobileNavPillRubberband {
+  0% {
+    transform: scale(0.92, 1.08);
+  }
+  45% {
+    transform: scale(1.12, 0.88);
+  }
+  75% {
+    transform: scale(0.98, 1.02);
+  }
+  100% {
+    transform: scale(1, 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floating-nav-pill.jelly-forward,
+  .floating-nav-pill.jelly-backward,
+  .floating-nav-link.active,
+  .floating-nav-sound-btn.is-active .eq-bar {
+    animation: none !important;
+  }
+}
+
+
 

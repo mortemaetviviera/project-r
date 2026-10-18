@@ -8,7 +8,7 @@
  *  - Night / Midnight (18:00 - 04:59): Deep midnight obsidian, moonlit floral glow
  */
 
-export const getTimePeriod = () => {
+const getTimePeriod = () => {
   const hour = new Date().getHours();
   if (hour >= 5 && hour < 12) {
     return 'morning';

@@ -40,11 +40,19 @@ export const setSoundEnabled = (enabled) => {
   } catch {}
 };
 
+const emitAudioPulse = (type = 'tick') => {
+  if (typeof window === 'undefined') return;
+  try {
+    window.dispatchEvent(new CustomEvent('lycoris:audio-pulse', { detail: { type } }));
+  } catch {}
+};
+
 /**
  * Play a crisp, soft mechanical click (e.g. logo theme cycle, tab switch, filter)
  */
 export const playTick = () => {
   if (!isSoundEnabled()) return;
+  emitAudioPulse('tick');
   try {
     const ctx = getAudioContext();
     if (!ctx) return;
@@ -73,6 +81,7 @@ export const playTick = () => {
  */
 export const playSuccessPop = () => {
   if (!isSoundEnabled()) return;
+  emitAudioPulse('pop');
   try {
     const ctx = getAudioContext();
     if (!ctx) return;
@@ -111,6 +120,7 @@ export const playSuccessPop = () => {
  */
 export const playBloomChime = () => {
   if (!isSoundEnabled()) return;
+  emitAudioPulse('bloom');
   try {
     const ctx = getAudioContext();
     if (!ctx) return;

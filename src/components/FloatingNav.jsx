@@ -1,8 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
+import { useViewTransitionNavigate } from '../utils/viewTransitionNavigate';
 import LogoIcon from './LogoIcon';
 import { isSoundEnabled, setSoundEnabled, playTick } from '../utils/audio';
 import { triggerHaptic } from '../utils/haptics';
+import { handleMagneticMove, handleMagneticLeave } from '../utils/pointerMove';
 import { STORAGE_KEY, figmaModules, psModules } from '../data/modulesData';
 import '../styles/FloatingNav.css';
 
@@ -55,43 +57,70 @@ const SoundOffIcon = ({ size = 16 }) => (
   </svg>
 );
 
+const _LeadershipIcon = ({ size = 18 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M12 2L2 7l10 5 10-5-10-5z" />
+    <polyline points="2 17 12 22 22 17" />
+    <line x1="12" y1="22" x2="12" y2="15" />
+  </svg>
+);
+
 const navItems = [
   { path: '/', label: 'Home', Icon: HomeIcon },
   { path: '/rules', label: 'Rules', Icon: RulesIcon },
   { path: '/modules', label: 'Modul', Icon: ModulIcon },
-  { path: '/masteran', label: 'Masteran', Icon: MasteranIcon }
+  { path: '/masteran', label: 'Master', Icon: MasteranIcon }
+  // Wakanit inactive, re-enable: { path: '/leader', label: 'Wakanit', Icon: _LeadershipIcon }
 ];
 
 const FloatingNav = () => {
   const location = useLocation();
+  const navigate = useViewTransitionNavigate();
   const [soundOn, setSoundOn] = useState(() => isSoundEnabled());
   const [isCompact, setIsCompact] = useState(false);
+  const [jellyClass, setJellyClass] = useState('');
+  const jellyTimerRef = useRef(null);
   const [moduleProgress, setModuleProgress] = useState(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       return saved ? JSON.parse(saved) : {};
-    } catch (e) {
-      console.warn('[Lycoris Nav] Failed to parse initial module progress from localStorage:', e);
+    } catch {
       return {};
     }
   });
 
-  // Listen for progress updates
+  const triggerJelly = (direction) => {
+    const cls = direction === 'backward' ? 'jelly-backward' : 'jelly-forward';
+    setJellyClass(cls);
+    if (jellyTimerRef.current) clearTimeout(jellyTimerRef.current);
+    jellyTimerRef.current = setTimeout(() => {
+      setJellyClass('');
+    }, 360);
+  };
+
+  // Listen for progress updates and swipe navigation direction
   useEffect(() => {
     const handleProgressUpdate = () => {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
         setModuleProgress(saved ? JSON.parse(saved) : {});
-      } catch (e) {
-        console.warn('[Lycoris Nav] Failed to read updated module progress from localStorage:', e);
+      } catch {
+        // Ignore storage read errors in restricted browsing modes
       }
+    };
+
+    const handleNavDirection = (e) => {
+      triggerJelly(e.detail?.direction || 'forward');
     };
 
     window.addEventListener('lycoris:progress', handleProgressUpdate);
     window.addEventListener('storage', handleProgressUpdate);
+    window.addEventListener('lycoris:nav-direction', handleNavDirection);
     return () => {
       window.removeEventListener('lycoris:progress', handleProgressUpdate);
       window.removeEventListener('storage', handleProgressUpdate);
+      window.removeEventListener('lycoris:nav-direction', handleNavDirection);
+      if (jellyTimerRef.current) clearTimeout(jellyTimerRef.current);
     };
   }, []);
 
@@ -148,9 +177,14 @@ const FloatingNav = () => {
       className={`floating-nav-container ${isCompact ? 'is-compact' : ''}`}
       aria-label="Main Navigation"
     >
-      <div className="floating-nav-pill">
-        {/* Brand logo — clickable color cycler */}
-        <div className="floating-nav-logo-link" aria-label="Change Theme Color">
+      <div className={`floating-nav-pill ${jellyClass}`}>
+        {/* Brand logo — clickable color cycler with magnetic pull */}
+        <div
+          className="floating-nav-logo-link magnetic-btn"
+          aria-label="Change Theme Color"
+          onPointerMove={handleMagneticMove}
+          onPointerLeave={handleMagneticLeave}
+        >
           <LogoIcon size={30} staticColor={false} />
         </div>
 
@@ -168,18 +202,33 @@ const FloatingNav = () => {
 
         <span className="floating-nav-divider" aria-hidden="true" />
         <div className="floating-nav-links-track">
-          {navItems.map((item) => {
+          {navItems.map((item, idx) => {
             const { Icon } = item;
             return (
               <NavLink
                 key={item.path}
                 to={item.path}
-                onClick={() => playTick()}
+                onClick={(e) => {
+                  playTick();
+                  if (location.pathname !== item.path) {
+                    e.preventDefault();
+                    const currentIdx = navItems.findIndex((n) => n.path === location.pathname);
+                    triggerJelly(idx < currentIdx ? 'backward' : 'forward');
+                    navigate(item.path);
+                  }
+                }}
                 className={({ isActive }) =>
                   `floating-nav-link ${isActive ? 'active' : ''}`
                 }
               >
-                <span className="nav-icon"><Icon size={18} /></span>
+                <span
+                  className="nav-icon"
+                  style={{
+                    viewTransitionName: location.pathname === item.path ? 'active-nav-indicator' : 'none'
+                  }}
+                >
+                  <Icon size={18} />
+                </span>
                 <span className="nav-label">{item.label}</span>
               </NavLink>
             );
@@ -188,12 +237,19 @@ const FloatingNav = () => {
         <span className="floating-nav-divider" aria-hidden="true" />
         <button
           type="button"
-          className={`floating-nav-sound-btn ${soundOn ? 'is-active' : 'is-muted'}`}
+          className={`floating-nav-sound-btn magnetic-btn ${soundOn ? 'is-active' : 'is-muted'}`}
           onClick={handleToggleSound}
+          onPointerMove={handleMagneticMove}
+          onPointerLeave={handleMagneticLeave}
           aria-label={soundOn ? 'Mute sound effects' : 'Unmute sound effects'}
           title={soundOn ? 'Suara Taktil Aktif (Klik untuk bisukan)' : 'Suara Taktil Dibisukan (Klik untuk aktifkan)'}
         >
           {soundOn ? <SoundOnIcon size={16} /> : <SoundOffIcon size={16} />}
+          <span className="sound-eq-bars" aria-hidden="true">
+            <span className="eq-bar eq-bar-1" />
+            <span className="eq-bar eq-bar-2" />
+            <span className="eq-bar eq-bar-3" />
+          </span>
         </button>
       </div>
     </nav>

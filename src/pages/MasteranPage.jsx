@@ -1,19 +1,34 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { useViewTransitionNavigate } from '../utils/viewTransitionNavigate';
 import LogoIcon from '../components/LogoIcon';
 import { triggerHaptic } from '../utils/haptics';
-import { handlePointerMove } from '../utils/pointerMove';
+import {
+  handlePointerMove,
+  handlePointerLeave,
+  handleMagneticMove,
+  handleMagneticLeave,
+} from '../utils/pointerMove';
+import { useStaggerReveal } from '../utils/useStaggerReveal';
+import { useTextDecrypt } from '../utils/motionEffects';
 import { playTick, playSuccessPop } from '../utils/audio';
 import { semestersData, categoryTabs } from '../data/masteranData';
 import '../styles/MasteranPage.css';
 
 const MasteranPage = () => {
+  const navigate = useViewTransitionNavigate();
+  const pageTitleText = useTextDecrypt('MASTERAN PUNYA KU NIEH');
+  const goBack = () => {
+    playTick();
+    triggerHaptic(12);
+    navigate(-1);
+  };
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState('all');
   const [copiedId, setCopiedId] = useState(null);
   const copyTimeoutRef = useRef(null);
 
   const cleanQuery = searchQuery.trim().toLowerCase();
+  const staggerRef = useStaggerReveal([cleanQuery, activeCategory]);
 
   useEffect(() => {
     return () => {
@@ -66,7 +81,7 @@ const MasteranPage = () => {
   }, [cleanQuery, activeCategory]);
 
   return (
-    <div className="modules-page animate-fade-in">
+    <div ref={staggerRef} className="modules-page animate-fade-in">
       <img
         className="modules-bg"
         src="/gambar-7.jpeg"
@@ -87,16 +102,25 @@ const MasteranPage = () => {
         }}
       />
 
+      {/* Ambient Breathing Orb */}
+      <div className="masteran-ambient-orb" aria-hidden="true" />
+
       <div className="header-nav header-nav--split">
-        <Link to="/" className="btn btn-secondary">
+        <button
+          type="button"
+          onClick={goBack}
+          onPointerMove={handleMagneticMove}
+          onPointerLeave={handleMagneticLeave}
+          className="btn btn-secondary magnetic-btn"
+        >
           &larr; balik ke page sebelumnya
-        </Link>
+        </button>
         <LogoIcon size={36} staticColor={false} />
       </div>
 
       <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
         <h1 className="modules-title text-aurora-kinetic" style={{ marginBottom: '1rem' }}>
-          MASTERAN PUNYA KU NIEH
+          {pageTitleText}
         </h1>
         <p style={{ color: '#f2f2f2', maxWidth: '650px', margin: '0 auto', fontSize: '1.05rem', lineHeight: '1.6', textShadow: '0 2px 5px rgba(0, 0, 0, 0.8)' }}>
           cause of different curriculum, jadinya banyak yang beda tiap semesternya. tinggal cari-cari dah tuh mana matkul yang lagi kamu ambil. isinya dah jadi zip and sizenya beda-beda hehe. yaa siapa tau kepake luv nieh masteran.
@@ -104,9 +128,9 @@ const MasteranPage = () => {
       </div>
 
       {/* Live Search & Filter Controls */}
-      <div className="search-filter-container">
-        <div className="search-input-wrapper">
-          <span className="search-icon">🔍</span>
+      <div className="search-filter-container stagger-item">
+        <div className={`search-input-wrapper ${cleanQuery ? 'is-searching' : ''}`}>
+          <span className="search-icon" aria-hidden="true">🔍</span>
           <input
             type="text"
             className="search-input"
@@ -119,7 +143,11 @@ const MasteranPage = () => {
             <button
               type="button"
               className="search-clear-btn"
-              onClick={() => setSearchQuery('')}
+              onClick={() => {
+                playTick();
+                triggerHaptic(10);
+                setSearchQuery('');
+              }}
               title="Hapus pencarian"
             >
               ✕
@@ -132,7 +160,9 @@ const MasteranPage = () => {
             <button
               key={tab.id}
               type="button"
-              className={`category-tab-btn ${activeCategory === tab.id ? 'active' : ''}`}
+              onPointerMove={handleMagneticMove}
+              onPointerLeave={handleMagneticLeave}
+              className={`category-tab-btn magnetic-btn ${activeCategory === tab.id ? 'active' : ''}`}
               onClick={() => {
                 playTick();
                 triggerHaptic(12);
@@ -160,20 +190,28 @@ const MasteranPage = () => {
           <p>Coba cari dengan kata kunci lain atau pilih tab kategori yang berbeda yaa!</p>
           <button
             type="button"
-            className="btn-primary"
-            onClick={() => { setSearchQuery(''); setActiveCategory('all'); }}
+            className="btn-primary magnetic-btn"
+            onPointerMove={handleMagneticMove}
+            onPointerLeave={handleMagneticLeave}
+            onClick={() => {
+              playTick();
+              triggerHaptic(12);
+              setSearchQuery('');
+              setActiveCategory('all');
+            }}
             style={{ marginTop: '1rem', padding: '0.6rem 1.5rem' }}
           >
             Tampilkan Semua Matkul
           </button>
         </div>
       ) : (
-        <div className="masteran-bento">
+        <div key={activeCategory} className="masteran-bento">
           {filteredSemesters.map((semester) => (
             <div
-              className="bento-box"
-              key={semester.id}
+              className="bento-box stagger-item"
+              key={`${activeCategory}-${semester.id}`}
               onPointerMove={handlePointerMove}
+              onPointerLeave={handlePointerLeave}
             >
               <div className="bento-header">
                 <div className="bento-title-area">
@@ -195,7 +233,9 @@ const MasteranPage = () => {
                         href={semester.link}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="btn-info"
+                        onPointerMove={handleMagneticMove}
+                        onPointerLeave={handleMagneticLeave}
+                        className="btn-info magnetic-btn"
                         style={{ textDecoration: 'none', padding: '0.6rem 1rem' }}
                       >
                         Buka Drive
@@ -203,7 +243,9 @@ const MasteranPage = () => {
                       <button
                         type="button"
                         onClick={() => handleCopyLink(semester.id, semester.link)}
-                        className="btn-copy-link"
+                        onPointerMove={handleMagneticMove}
+                        onPointerLeave={handleMagneticLeave}
+                        className="btn-copy-link magnetic-btn"
                         title="Salin Link Google Drive"
                         aria-label="Salin link Google Drive"
                       >
@@ -227,12 +269,12 @@ const MasteranPage = () => {
                     {semester.customMessage}
                   </p>
                 ) : (
-                  semester.subjects.map((subject, idx) => {
+                  semester.subjects.map((subject) => {
                     const isMatch = cleanQuery && subject.toLowerCase().includes(cleanQuery);
                     return (
                       <div
                         className={`bento-pill ${isMatch ? 'pill-highlight' : ''}`}
-                        key={idx}
+                        key={subject}
                       >
                         {subject}
                       </div>
@@ -249,3 +291,4 @@ const MasteranPage = () => {
 };
 
 export default MasteranPage;
+

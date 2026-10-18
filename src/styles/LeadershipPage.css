@@ -48,22 +48,6 @@
   margin: 0 auto 3.5rem;
 }
 
-.leadership-badge-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0.35rem 1.1rem;
-  border-radius: 9999px;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  background: var(--theme-accent-subtle);
-  border: 1px solid var(--theme-accent-border);
-  color: var(--theme-accent);
-  margin-bottom: 1.25rem;
-}
-
 .leadership-title {
   font-size: 3.1rem;
   font-weight: 800;
@@ -100,7 +84,12 @@
   display: flex;
   flex-direction: column;
   position: relative;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  transform: perspective(900px)
+    rotateX(calc(var(--rotate-x, 0deg) + var(--gyro-rotate-x, 0deg) + var(--scroll-inertia, 0deg)))
+    rotateY(calc(var(--rotate-y, 0deg) + var(--gyro-rotate-y, 0deg)));
+  transform-style: preserve-3d;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
+  will-change: transform;
 }
 
 .bento-card::before {
@@ -132,7 +121,10 @@
 }
 
 .bento-card:hover {
-  transform: translateY(-5px) scale(1.01);
+  transform: perspective(900px)
+    rotateX(calc(var(--rotate-x, 0deg) + var(--gyro-rotate-x, 0deg) + var(--scroll-inertia, 0deg)))
+    rotateY(calc(var(--rotate-y, 0deg) + var(--gyro-rotate-y, 0deg)))
+    translateY(-4px) scale(1.01);
 }
 
 .bento-card:hover::before {
@@ -159,6 +151,7 @@
   border: 1px solid var(--theme-accent-border);
   padding: 0.25rem 0.65rem;
   border-radius: 9999px;
+  transform: translateZ(3px);
 }
 
 .bento-badge-outline {
@@ -246,15 +239,53 @@
   margin-left: auto;
 }
 
-.bento-file-name {
+.bento-file-kabinet {
   font-size: 0.9rem;
   font-weight: 700;
   color: #ffffff;
 }
 
-.bento-file-sub {
-  font-size: 0.75rem;
+.bento-file-pimpinan,
+.bento-file-focus {
+  font-size: 0.74rem;
+  line-height: 1.5;
+  color: #CBD5E1;
+}
+
+.bento-file-pimpinan strong,
+.bento-file-focus strong {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.bento-file-points {
+  list-style: none;
+  padding: 0;
+  margin: 0.6rem 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.bento-file-points li {
+  position: relative;
+  padding-left: 0.9rem;
+  font-size: 0.73rem;
+  line-height: 1.5;
   color: #94A3B8;
+}
+
+.bento-file-points li::before {
+  content: '•';
+  position: absolute;
+  left: 0;
+  color: var(--theme-accent);
+  font-weight: 800;
+}
+
+.bento-point-label {
+  color: #E2E8F0;
+  font-weight: 700;
 }
 
 .bento-card-action {
@@ -347,12 +378,14 @@
 
 .bento-table-scroll {
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   border-radius: 14px;
   border: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .bento-data-table {
   width: 100%;
+  min-width: 520px;
   border-collapse: collapse;
   text-align: left;
 }
@@ -535,6 +568,54 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 1rem;
+  position: relative;
+  padding-top: 0.75rem;
+}
+
+/* Operational Pipeline Energy Pulse Track */
+.pipeline-energy-track {
+  position: absolute;
+  top: 0;
+  left: 4%;
+  right: 4%;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 9999px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.pipeline-energy-packet {
+  display: block;
+  width: 28%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--theme-accent, #EDB4C7) 50%,
+    #ffffff 80%,
+    transparent 100%
+  );
+  box-shadow: 0 0 12px var(--theme-accent, #EDB4C7);
+  border-radius: 9999px;
+  animation: pipelineEnergyFlow 3.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes pipelineEnergyFlow {
+  0% {
+    transform: translateX(-110%);
+    opacity: 0.3;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(380%);
+    opacity: 0.2;
+  }
 }
 
 .bento-pipeline-step {
@@ -545,7 +626,28 @@
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
-  transition: transform 0.2s ease, border-color 0.2s ease;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.3s ease;
+  animation: pipelineStepRelay 3.6s ease-in-out infinite;
+}
+
+.bento-pipeline-step:nth-of-type(2) { animation-delay: 0s; }
+.bento-pipeline-step:nth-of-type(3) { animation-delay: 0.8s; }
+.bento-pipeline-step:nth-of-type(4) { animation-delay: 1.6s; }
+.bento-pipeline-step:nth-of-type(5) { animation-delay: 2.4s; }
+
+@keyframes pipelineStepRelay {
+  0%, 100% {
+    border-color: rgba(255, 255, 255, 0.06);
+    box-shadow: none;
+  }
+  20% {
+    border-color: var(--theme-accent-border, rgba(237, 180, 199, 0.45));
+    box-shadow: 0 0 16px var(--theme-accent-subtle, rgba(237, 180, 199, 0.14));
+  }
+  45% {
+    border-color: rgba(255, 255, 255, 0.06);
+    box-shadow: none;
+  }
 }
 
 .bento-pipeline-step:hover {
@@ -655,7 +757,10 @@
 }
 
 .bento-proker-tile:hover {
-  transform: translateY(-2px);
+  transform: perspective(900px)
+    rotateX(calc(var(--rotate-x, 0deg) + var(--gyro-rotate-x, 0deg) + var(--scroll-inertia, 0deg)))
+    rotateY(calc(var(--rotate-y, 0deg) + var(--gyro-rotate-y, 0deg)))
+    translateY(-2px);
   border-color: var(--theme-accent-border);
 }
 
@@ -699,6 +804,13 @@
   line-height: 1.45;
   color: #CBD5E1;
   margin-top: auto;
+}
+
+.bento-proker-tujuan {
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: #94A3B8;
+  margin-top: 0.35rem;
 }
 
 /* -------------------------------------------------------------
@@ -770,7 +882,7 @@
 
 @media (max-width: 640px) {
   .leadership-page {
-    padding: 3rem 1rem 7.5rem;
+    padding: max(1.5rem, env(safe-area-inset-top, 1.5rem)) 1rem calc(7.5rem + env(safe-area-inset-bottom, 0px));
   }
 
   .leadership-title {
@@ -787,9 +899,46 @@
     justify-content: center;
   }
 
+  .bento-year-toggle {
+    width: 100%;
+    display: flex;
+  }
+
+  .bento-year-btn {
+    flex: 1;
+    text-align: center;
+    font-size: 0.7rem;
+    padding: 0.4rem 0.5rem;
+  }
+
   .bento-data-table th,
   .bento-data-table td {
     padding: 0.75rem 0.85rem;
     font-size: 0.78rem;
   }
 }
+
+/* ─── Recommendation 12: Division-to-Pipeline Link Pulse & 3D Year Flip ─── */
+.bento-pipeline-step.is-linked-active {
+  border-color: var(--theme-accent, #EDB4C7) !important;
+  background: var(--theme-accent-subtle, rgba(237, 180, 199, 0.14));
+  box-shadow: 0 0 22px var(--theme-accent-glow, rgba(237, 180, 199, 0.45)) !important;
+  transform: translateY(-4px) scale(1.02);
+}
+
+.bento-proker-mosaic {
+  animation: yearFlipTurnover 0.48s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform-style: preserve-3d;
+}
+
+@keyframes yearFlipTurnover {
+  0% {
+    opacity: 0.65;
+    transform: perspective(900px) rotateX(8deg) translateY(10px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(900px) rotateX(0deg) translateY(0) scale(1);
+  }
+}
+

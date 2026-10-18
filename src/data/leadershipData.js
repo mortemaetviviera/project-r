@@ -4,8 +4,6 @@
  * for Wakanit (Wakil Ketua Unit) coordinating Divisi Media, Divisi Informasi, and Divisi Humas.
  */
 
-export const STORAGE_KEY_LEADER = 'lycoris_leadership_progress';
-
 export const divisionsOverview = [
   {
     id: 'media',
@@ -145,50 +143,6 @@ export const leadershipPillars = [
   }
 ];
 
-export const checklistPhases = [
-  {
-    id: 'phase-1',
-    phaseTitle: 'Fase 1: Konsolidasi & Penyelarasan Internal',
-    items: [
-      { id: 'p1_1', text: 'Membuat grup koordinasi terpisah antara 3 divisi (Media, Informasi, Humas).' },
-      { id: 'p1_2', text: 'Menetapkan alur estafet kerja (Informasi setor teks ➔ Media buat visual ➔ Humas sounding).' },
-      { id: 'p1_3', text: 'Menyepakati master timeline dan tanggal rilis konten utama bersama Kanit.' },
-      { id: 'p1_4', text: 'Mendata keahlian spesifik anggota (siapa jago desain, video, copywriting, public speaking).' }
-    ]
-  },
-  {
-    id: 'phase-2',
-    phaseTitle: 'Fase 2: Standarisasi & Persiapan Aset',
-    items: [
-      { id: 'p2_1', text: 'Divisi Media menyiapkan visual identity (palette warna, font, logo unit).' },
-      { id: 'p2_2', text: 'Divisi Informasi menyiapkan bank caption & tone suara (resmi/santai/ajakan).' },
-      { id: 'p2_3', text: 'Divisi Humas menyiapkan database kontak grup sounding dan nomor narahubung.' },
-      { id: 'p2_4', text: 'Wakanit membuat Google Drive bersama untuk penyimpanan seluruh aset 3 divisi.' }
-    ]
-  },
-  {
-    id: 'phase-3',
-    phaseTitle: 'Fase 3: Ritme Kerja & Sinkronisasi Berkala',
-    items: [
-      { id: 'p3_1', text: 'Menetapkan jadwal weekly check-in singkat (maksimal 45 menit).' },
-      { id: 'p3_2', text: 'Mengecek ketersediaan bahan materi H-3 sebelum jadwal rilis publikasi.' },
-      { id: 'p3_3', text: 'Melakukan sesi santai 1-on-1 dengan anggota yang terindikasi pasif/burnout.' },
-      { id: 'p3_4', text: 'Melaporkan rekap kesiapan mingguan internal 3 divisi ke Ketua Unit (Kanit).' }
-    ]
-  },
-  {
-    id: 'phase-4',
-    phaseTitle: 'Fase 4: Simulasi Hari-H & Evaluasi Unit',
-    items: [
-      { id: 'p4_1', text: 'Membuat rundown liputan untuk Divisi Media (momen penting yang wajib diabadikan).' },
-      { id: 'p4_2', text: 'Divisi Informasi menyiagakan draft live-tweet / rilis update kilat hari-H.' },
-      { id: 'p4_3', text: 'Divisi Humas mematangkan skenario antisipasi jika ada tamu/peserta komplain.' },
-      { id: 'p4_4', text: 'Mengadakan sesi apresiasi singkat kepada seluruh 20+ anggota pasca kegiatan.' }
-    ]
-  }
-];
-
-
 export const GDU_DRIVE_URL = 'https://drive.google.com/drive/folders/1aiVZX6op2cnAHl8Mh9FU7tpgOqGy8s1G?usp=sharing';
 
 export const gduArchiveFiles = [
@@ -222,6 +176,11 @@ export const cabinetComparison = [
     y2026: 'Amirah Rahmah W.'
   },
   {
+    role: 'Bendahara',
+    y2025: 'Aufa Ika Paramesti',
+    y2026: 'Amanda Lalita Triguna'
+  },
+  {
     role: 'Sekretaris',
     y2025: 'Aisyah Aulia A. P.',
     y2026: 'Oktavia Damayanti'
@@ -246,168 +205,193 @@ export const valuesCulture2026 = [
     desc: 'Dokumentasi rapi, standarisasi aset cloud, dan transfer pengetahuan antar staf.'
   }
 ];
+
 export const workPrograms2025 = [
   {
     name: 'MEDITEKKOM',
     scale: 'KECIL',
     pj: 'Farhan Fahrezi',
     budget: 'Rp 0',
-    target: 'Publik'
+    target: 'Publik',
+    tujuan: 'Memberikan informasi menarik tentang teknologi, baik hal viral maupun yang sudah ada kepada civitas Teknik Komputer dan publik.'
   },
   {
     name: 'TELNET',
     scale: 'KECIL',
     pj: 'informasi (1)',
     budget: 'Rp 0',
-    target: 'Publik dan civitas Teknik'
+    target: 'Publik dan civitas Teknik',
+    tujuan: 'Menjadikan sarana bagi HIMASKOM untuk menyebarkan informasi melalui media sosial di Instagram HIMASKOM.'
   },
   {
     name: 'INFOGRAFIS',
     scale: 'KECIL',
     pj: 'Amanda Lalita Tri Gunawan',
     budget: 'Rp 0',
-    target: 'Publik'
+    target: 'Publik',
+    tujuan: 'Tersampaikan ucapan peringatan hari besar melalui Instagram HIMASKOM.'
   },
   {
     name: 'CEDC',
     scale: 'SEDANG',
     pj: 'Haidar Rafi Apta Priatama',
     budget: 'Rp 0',
-    target: 'Publik'
+    target: 'Publik',
+    tujuan: 'Pengurus HIMASKOM mampu mendesain post sesuai dengan SOP desain yang telah ditetapkan.'
   },
   {
     name: 'DIGITAL & COMPANY PROFILE',
     scale: 'SEDANG',
     pj: 'Jesse Timothy Halomoan Damanik',
     budget: 'Rp 0',
-    target: 'Publik'
+    target: 'Publik',
+    tujuan: 'HIMASKOM memiliki profil digital dari setiap anggota dan pengurusnya, kemudian memiliki video company profile mengenai identitas HIMASKOM.'
   },
   {
     name: 'DATABASE MEDIA',
     scale: 'SEDANG',
     pj: 'Muhammad Daffa Ryan Fausta',
     budget: 'Rp 300.000',
-    target: 'Acara yang diselenggarakan'
+    target: 'Acara yang diselenggarakan',
+    tujuan: 'Menyimpan data foto dan video acara HIMASKOM yang mungkin akan dibutuhkan di masa depan.'
   },
   {
     name: 'TIKTOK',
     scale: 'SEDANG',
     pj: 'Trinity Octavio Channa Pakpahan (Media) yunita informasi (1)',
     budget: 'Rp 0',
-    target: 'Publik dan civitas Teknik'
+    target: 'Publik dan civitas Teknik',
+    tujuan: 'Mendokumentasikan kegiatan-kegiatan, program kerja, dan konten-konten yang menarik oleh anggota HIMASKOM pada aplikasi Tiktok.'
   },
   {
     name: 'PODCAST',
     scale: 'SEDANG',
     pj: 'Muhammad Afiffatin Hariz Isya (informasi) (1)',
     budget: 'Rp 300.000',
-    target: 'Publik dan civitas Teknik'
+    target: 'Publik dan civitas Teknik',
+    tujuan: 'Mendapatkan ilmu, informasi, dan pengalaman baru dengan setiap individu yang berprestasi dan meningkatkan value HIMASKOM.'
   },
   {
     name: 'PARTNERSHIP',
     scale: 'SEDANG',
     pj: 'Hening Wijaya Imanda',
     budget: 'Rp 0',
-    target: 'Setiap anggota HIMASKOM dan tempat-tempat usaha.'
+    target: 'Setiap anggota HIMASKOM dan tempat-tempat usaha.',
+    tujuan: 'Membangun kerjasama dan relasi dengan pihak eksternal untuk mendukung kegiatan HIMASKOM.'
   },
   {
     name: 'ROADSHOW',
     scale: 'BESAR',
     pj: 'reda',
     budget: 'Rp 2.000.000',
-    target: 'HIMASKOM dan satu organisasi lain'
+    target: 'HIMASKOM dan satu organisasi lain',
+    tujuan: 'Menjalin hubungan baik, bertukar ilmu, informasi, dan pengalaman dengan organisasi luar HIMASKOM.'
   },
   {
     name: 'UCAPAN ULTAH',
     scale: 'SEDANG',
     pj: 'akt 23',
     budget: 'Rp 0',
-    target: 'Seluruh anggota HIMASKOM aktif.'
+    target: 'Seluruh anggota HIMASKOM aktif.',
+    tujuan: 'Untuk mempererat hubungan antaranggota serta menciptakan lingkungan organisasi yang hangat dan penuh empati.'
   },
   {
     name: 'IDCT',
     scale: 'SEDANG',
     pj: 'akt 23',
     budget: 'Rp 0',
-    target: 'Staff Muda INFOKOM'
+    target: 'Staff Muda INFOKOM',
+    tujuan: 'Memberikan pembelajaran mengenai desain, fotografi, dan videografi bagi staff muda INFOKOM.'
   }
 ];
+
 export const workPrograms2026 = [
   {
     name: 'INFOGRAFIS',
     scale: 'KECIL',
     pj: 'AMANDA LALITA TRI G.',
     budget: 'Rp 0',
-    target: 'Publik'
+    target: 'Publik',
+    tujuan: 'Tersampaikan ucapan peringatan hari besar melalui Instagram HIMASKOM.'
   },
   {
     name: 'MEDITEKKOM',
     scale: 'KECIL',
     pj: 'HAIDAR RAFI',
     budget: 'Rp 0',
-    target: 'Publik dan civitas Teknik Komputer'
+    target: 'Publik dan civitas Teknik Komputer',
+    tujuan: 'Memberikan informasi menarik tentang kegiatan yang berlangsung di HIMASKOM dan seputar Teknik Komputer.'
   },
   {
     name: 'TELNET',
     scale: 'KECIL',
     pj: 'RAFI BYZAN, YUNITA DWI ARDILASARI',
     budget: 'Rp 0',
-    target: 'Publik dan civitas Teknik Komputer'
+    target: 'Publik dan civitas Teknik Komputer',
+    tujuan: 'Menjadikan sarana bagi HIMASKOM untuk menyebarkan informasi melalui media sosial di Instagram HIMASKOM.'
   },
   {
     name: 'CEDC',
     scale: 'KECIL',
     pj: 'HAIDAR RAFI, INFORMASI',
     budget: 'Rp 0',
-    target: 'Publik'
+    target: 'Publik',
+    tujuan: 'Pengurus HIMASKOM mampu mendesain post sesuai dengan SOP desain yang telah ditetapkan.'
   },
   {
     name: 'DIGITAL & COMPANY PROFILE',
     scale: 'BESAR',
     pj: 'AFFIATIN, DAFFA RYAN',
     budget: 'Rp 0',
-    target: 'Publik mengetahui tentang profil kepengurusan di HIMASKOM.'
+    target: 'Publik mengetahui tentang profil kepengurusan di HIMASKOM.',
+    tujuan: 'HIMASKOM memiliki profil digital dari setiap anggota dan pengurusnya, kemudian memiliki video company profile mengenai identitas HIMASKOM.'
   },
   {
     name: 'DATABASE MEDIA',
     scale: 'SEDANG',
     pj: 'DAFFA RYAN',
     budget: 'Rp 300.000',
-    target: 'Media hasil acara dapat disimpan dan tertata baik melalui drive.'
+    target: 'Media hasil acara dapat disimpan dan tertata baik melalui drive.',
+    tujuan: 'Menyimpan data foto dan video acara HIMASKOM yang mungkin akan dibutuhkan di masa depan.'
   },
   {
     name: 'TIKTOK',
     scale: 'KECIL',
     pj: 'AMANDA, TRINITY, INFORMASI',
     budget: 'Rp 0',
-    target: 'Publik mendapatkan konten menarik terkait kegiatan-kegiatan yang dilakukan oleh HIMASKOM dan Teknik Komputer melalui aplikasi Tiktok.'
+    target: 'Publik mendapatkan konten menarik terkait kegiatan-kegiatan yang dilakukan oleh HIMASKOM dan Teknik Komputer melalui aplikasi Tiktok.',
+    tujuan: 'Mendokumentasikan kegiatan-kegiatan, program kerja, dan konten menarik oleh anggota HIMASKOM pada aplikasi Tiktok.'
   },
   {
     name: 'PODCAST',
     scale: 'SEDANG',
     pj: 'INFORMASI',
     budget: 'Rp 300.000',
-    target: 'Mendapatkan Target audiens atau pendengar diatas 100 orang.'
+    target: 'Mendapatkan Target audiens atau pendengar diatas 100 orang.',
+    tujuan: 'Menjadikan sarana untuk menyebarkan informasi dan diskusi seputar topik relevan dan menarik melalui obrolan santai bagi civitas Teknik Komputer.'
   },
   {
     name: 'PARTNERSHIP',
     scale: 'SEDANG',
     pj: 'FARHAN FAHREZI',
     budget: 'Rp 0',
-    target: 'Setiap anggota HIMASKOM dan tempat-tempat usaha.'
+    target: 'Setiap anggota HIMASKOM dan tempat-tempat usaha.',
+    tujuan: 'Membangun kerjasama dan relasi dengan pihak eksternal untuk mendukung kegiatan HIMASKOM.'
   },
   {
     name: 'MEDIA PARTNER',
     scale: 'SEDANG',
     pj: 'FARRAS',
     budget: 'Rp 0',
-    target: 'Setiap anggota HIMASKOM dan tempat-tempat usaha.'
+    target: 'Setiap anggota HIMASKOM dan tempat-tempat usaha.',
+    tujuan: 'Membangun kerjasama publikasi dengan pihak eksternal untuk memperluas jangkauan informasi kegiatan HIMASKOM.'
   },
   {
     name: 'STUDI BANDING',
     scale: 'BESAR',
     pj: 'MARIO, MIRAH',
     budget: 'Rp 4.000.000',
-    target: 'HIMASKOM dan organisasi lain'
+    target: 'HIMASKOM dan organisasi lain',
+    tujuan: 'Menjalin hubungan baik, bertukar ilmu, informasi, dan pengalaman dengan organisasi luar HIMASKOM.'
   }
-];;
+];

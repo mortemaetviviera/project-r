@@ -6,7 +6,6 @@
   color: #f2f2f2;
   background-color: #030811; /* Very dark blue matching the image */
   min-height: 100vh;
-  overflow-x: hidden;
 }
 
 .mntn-header {
@@ -73,6 +72,21 @@
   background-image: url('/mntn-hero.png'); 
   z-index: 1;
   will-change: transform;
+  transform: scale(1.04);
+  animation: heroBgIntro 2.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes heroBgIntro {
+  0% {
+    opacity: 0.35;
+    transform: scale(1.12);
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.04);
+    filter: blur(0px);
+  }
 }
 
 .mntn-hero-overlay {
@@ -91,13 +105,75 @@
   transition: background 1.2s ease;
 }
 
+/* ─── Concept D + Recommendation 8: Floating Romantic Embers with Wind Gust Scatter ─── */
+.hero-ambient-particles {
+  --wind-x: 0px;
+  --wind-y: 0px;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ambient-mote {
+  position: absolute;
+  bottom: -12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 0%, var(--theme-accent, #EDB4C7) 60%, transparent 100%);
+  box-shadow: 0 0 10px var(--theme-accent-glow, rgba(237, 180, 199, 0.65));
+  opacity: 0;
+  translate: var(--wind-x, 0px) var(--wind-y, 0px);
+  transition: translate 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, translate, opacity;
+  animation: moteFloatUp 14s ease-in-out infinite;
+}
+
+.ambient-mote:nth-child(even) {
+  translate: calc(var(--wind-x, 0px) * -1.25) calc(var(--wind-y, 0px) * 1.15);
+}
+
+.mote-1  { left: 8%;  width: 3px;   height: 3px;   animation-duration: 13s; animation-delay: 0.2s; }
+.mote-2  { left: 16%; width: 4px;   height: 4px;   animation-duration: 17s; animation-delay: 2.5s; }
+.mote-3  { left: 24%; width: 2.5px; height: 2.5px; animation-duration: 12s; animation-delay: 4.1s; }
+.mote-4  { left: 33%; width: 3.5px; height: 3.5px; animation-duration: 16s; animation-delay: 1.3s; }
+.mote-5  { left: 42%; width: 2px;   height: 2px;   animation-duration: 11s; animation-delay: 3.4s; }
+.mote-6  { left: 51%; width: 4.5px; height: 4.5px; animation-duration: 18s; animation-delay: 0.7s; }
+.mote-7  { left: 59%; width: 3px;   height: 3px;   animation-duration: 14s; animation-delay: 5.2s; }
+.mote-8  { left: 68%; width: 2.5px; height: 2.5px; animation-duration: 15s; animation-delay: 1.9s; }
+.mote-9  { left: 76%; width: 4px;   height: 4px;   animation-duration: 19s; animation-delay: 3.8s; }
+.mote-10 { left: 84%; width: 3px;   height: 3px;   animation-duration: 13.5s; animation-delay: 2.1s; }
+.mote-11 { left: 91%; width: 2.5px; height: 2.5px; animation-duration: 15.5s; animation-delay: 4.6s; }
+.mote-12 { left: 47%; width: 3.5px; height: 3.5px; animation-duration: 16.5s; animation-delay: 6.0s; }
+
+@keyframes moteFloatUp {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.6);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate3d(18px, -45vh, 0) scale(1.1);
+    opacity: 0.8;
+  }
+  80% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate3d(-14px, -92vh, 0) scale(0.5);
+    opacity: 0;
+  }
+}
+
 .mntn-hero-content {
   position: relative;
   z-index: 3;
   text-align: center;
   max-width: 800px;
   padding: 0 20px;
-  transform: translateY(-80px);
+  transform: translateY(-65px);
 }
 
 .mntn-hero-content::before {
@@ -116,11 +192,41 @@
   transition: background 1.5s ease;
 }
 
+/* ─── Concept A: Staggered Hero Entrance Animations ─── */
+@keyframes heroStaggerReveal {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0) scale(0.97);
+    filter: blur(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0px);
+  }
+}
+
+.hero-stagger-1 {
+  animation: heroStaggerReveal 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
+}
+
+.hero-stagger-2 {
+  animation: heroStaggerReveal 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.26s both;
+}
+
+.hero-stagger-3 {
+  animation: heroStaggerReveal 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.42s both;
+}
+
+.hero-stagger-4 {
+  animation: heroStaggerReveal 1.05s cubic-bezier(0.34, 1.56, 0.64, 1) 0.56s both;
+}
+
 .mntn-hero-subtitle {
   font-size: 11px;
   letter-spacing: 3px;
   text-transform: uppercase;
-  color: #EDB4C7; /* Pinkish color */
+  color: #EDB4C7;
   margin-bottom: 16px;
   font-weight: 600;
   display: flex;
@@ -141,26 +247,109 @@
   font-size: 56px;
   line-height: 1.2;
   font-weight: 700;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 }
 
-.mntn-hero-scroll {
-  position: absolute;
-  bottom: 40px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 3;
-  display: flex;
-  flex-direction: column;
+.mntn-hero-prompt {
+  display: inline-flex;
   align-items: center;
-  gap: 16px;
+  gap: 8px;
+  letter-spacing: 1px;
   font-size: 14px;
   font-weight: 500;
-  animation: bounce 2s infinite;
+  color: #f2f2f2;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
-/* Sections */
+.hero-scroll-chevron {
+  display: inline-block;
+  color: var(--theme-accent, #EDB4C7);
+  font-weight: 700;
+  animation: chevronFloat 2s ease-in-out infinite;
+}
+
+@keyframes chevronFloat {
+  0%, 100% {
+    transform: translateY(-2px);
+    opacity: 0.65;
+  }
+  50% {
+    transform: translateY(3px);
+    opacity: 1;
+  }
+}
+
+/* ─── Hero Flower Elastic Pulse & Bloom Aura Ring ─── */
+.hero-flower-aura-wrapper {
+  position: relative;
+  display: block;
+  text-align: center;
+  margin-top: 2rem;
+  padding: 18px;
+  cursor: pointer;
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.hero-flower-aura-wrapper:hover {
+  transform: scale(1.06);
+}
+
+.hero-flower-elastic-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 170px;
+  height: 170px;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.flower-ring-track {
+  fill: none;
+  stroke: var(--theme-accent-border, rgba(255, 255, 255, 0.08));
+  stroke-width: 1.5px;
+  opacity: 0.4;
+}
+
+.flower-ring-pulse {
+  fill: none;
+  stroke: var(--theme-accent, #A47DAB);
+  stroke-width: 2px;
+  stroke-dasharray: 80 360;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 10px var(--theme-accent-glow, rgba(164, 125, 171, 0.6)));
+  animation: ringSpinPulse 6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  transform-origin: center;
+  will-change: transform, stroke-dashoffset;
+}
+
+@keyframes ringSpinPulse {
+  0% {
+    transform: rotate(0deg);
+    stroke-dashoffset: 0;
+    opacity: 0.5;
+  }
+  50% {
+    stroke-dashoffset: -120;
+    opacity: 0.95;
+    transform: rotate(180deg) scale(1.03);
+  }
+  100% {
+    transform: rotate(360deg);
+    stroke-dashoffset: -440;
+    opacity: 0.5;
+  }
+}
+
+/* ─── Sections & Scroll-Triggered Reveal (Concept C) ─── */
 .mntn-section {
+  --num-offset: 0px;
   padding: 100px 80px;
   display: flex;
   align-items: center;
@@ -187,6 +376,14 @@
   flex: 1;
   position: relative;
   max-width: 400px;
+  opacity: 0;
+  transform: translate3d(0, 32px, 0);
+  transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1), transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.mntn-section.is-inview .mntn-section-text {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
 }
 
 .mntn-section-number {
@@ -195,11 +392,21 @@
   left: -80px;
   font-size: 160px;
   font-weight: 800;
-  color: #141C2B; /* Dark faint blue/gray */
+  color: #141C2B;
   font-family: 'Inter', sans-serif;
   line-height: 1;
   z-index: -1;
   letter-spacing: -2px;
+  user-select: none;
+  pointer-events: none;
+  transform: translate3d(0, var(--num-offset, 0px), 0);
+  will-change: transform;
+  transition: color 0.45s ease, text-shadow 0.45s ease;
+}
+
+.mntn-section:hover .mntn-section-number {
+  color: rgba(164, 125, 171, 0.16);
+  text-shadow: 0 0 36px var(--theme-accent-subtle, rgba(164, 125, 171, 0.15));
 }
 
 .mntn-section-subtitle {
@@ -219,6 +426,11 @@
   width: 40px;
   height: 1px;
   background-color: #EDB4C7;
+  transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.mntn-section:hover .mntn-section-subtitle::before {
+  width: 56px;
 }
 
 .mntn-section-title {
@@ -237,19 +449,78 @@
   font-weight: 400;
 }
 
+/* ─── Concept B: 3D Specular Tilt & Glass Frame on Section Images ─── */
 .mntn-section-image-wrapper {
   flex: 1;
   position: relative;
   display: flex;
   justify-content: center;
+  opacity: 0;
+  transform: translate3d(0, 38px, 0) scale(0.96);
+  transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.14s, transform 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.14s;
+}
+
+.mntn-section.is-inview .mntn-section-image-wrapper {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.mntn-image-card {
+  --mouse-x: 50%;
+  --mouse-y: 50%;
+  --rotate-x: 0deg;
+  --rotate-y: 0deg;
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #0B1120;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+  transform: perspective(950px)
+    rotateX(calc(var(--rotate-x, 0deg) + var(--gyro-rotate-x, 0deg) + var(--scroll-inertia, 0deg)))
+    rotateY(calc(var(--rotate-y, 0deg) + var(--gyro-rotate-y, 0deg)));
+  transform-style: preserve-3d;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+  will-change: transform;
+  cursor: pointer;
+}
+
+.mntn-image-card:hover {
+  border-color: var(--theme-accent-border, rgba(164, 125, 171, 0.55));
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.78), 0 0 28px var(--theme-accent-subtle, rgba(164, 125, 171, 0.24));
 }
 
 .mntn-section-image {
+  display: block;
   width: 100%;
-  max-width: 360px;
   aspect-ratio: 3 / 4;
   object-fit: cover;
-  border-radius: 2px;
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.mntn-image-card:hover .mntn-section-image {
+  transform: scale(1.045);
+}
+
+.mntn-image-shine {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    280px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    rgba(255, 255, 255, 0.22),
+    var(--theme-accent-subtle, rgba(164, 125, 171, 0.14)) 45%,
+    transparent 75%
+  );
+  transition: opacity 0.3s ease;
+  z-index: 2;
+}
+
+.mntn-image-card:hover .mntn-image-shine {
+  opacity: 1;
 }
 
 /* Specific Section Adjustments */
@@ -261,27 +532,44 @@
 .mntn-btn-primary {
   background-color: var(--theme-accent);
   color: var(--theme-accent-text, #f2f2f2);
-  padding: 10px 32px;
-  border-radius: 6px;
+  padding: 11px 28px;
+  border-radius: 8px;
   font-size: 13px;
   font-weight: 600;
   text-decoration: none;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   cursor: pointer;
   border: none;
   margin-top: 10px;
-  transition: all 0.2s ease, background-color 0.3s ease;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease, background-color 0.3s ease, opacity 0.2s ease;
+}
+
+.btn-arrow-icon {
+  display: inline-block;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .mntn-btn-primary:hover {
-  opacity: 0.9;
+  opacity: 0.95;
   transform: translateY(-2px);
-  box-shadow: 0 6px 18px var(--theme-accent-glow);
+  box-shadow: 0 8px 22px var(--theme-accent-glow);
+}
+
+.mntn-btn-primary:hover .btn-arrow-icon {
+  transform: translateX(4px);
+}
+
+.mntn-btn-primary:active {
+  transform: translateY(0) scale(0.97);
 }
 
 /* Footer */
 .mntn-footer {
-  padding: 80px 20px;
+  position: relative;
+  padding: 90px 20px calc(96px + env(safe-area-inset-bottom, 14px));
   max-width: 1400px;
   margin: 0 auto;
   display: flex;
@@ -289,9 +577,41 @@
   align-items: center;
   justify-content: center;
   text-align: center;
+  overflow: hidden;
 }
 
-/* ─── Idea 2: Ambient Infinite Marquee Ribbon ─── */
+.mntn-footer-ambient-glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 420px;
+  max-width: 85vw;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--theme-accent-subtle, rgba(164, 125, 171, 0.14)) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+  animation: footerAuraBreathe 5s ease-in-out infinite;
+}
+
+@keyframes footerAuraBreathe {
+  0%, 100% {
+    opacity: 0.6;
+    transform: translate(-50%, -50%) scale(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.08);
+  }
+}
+
+.mntn-footer > *:not(.mntn-footer-ambient-glow) {
+  position: relative;
+  z-index: 1;
+}
+
+/* ─── Concept A: Ambient Infinite Marquee Ribbon with Feathered Mask ─── */
 .ambient-marquee-ribbon {
   width: 100%;
   overflow: hidden;
@@ -304,6 +624,8 @@
   position: relative;
   z-index: 12;
   user-select: none;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%);
 }
 
 .marquee-track {
@@ -338,8 +660,9 @@
   100% { transform: translateX(-33.333%); }
 }
 
-/* ─── Idea 5: Storyline Narrative Rail ─── */
+/* ─── Concept C: Scroll-Driven Storyline Narrative Rail ─── */
 .storyline-rail-container {
+  --rail-progress: 0;
   position: relative;
   width: 100%;
 }
@@ -350,35 +673,50 @@
   bottom: 60px;
   left: 50%;
   width: 2px;
-  background: linear-gradient(
-    to bottom,
-    transparent 0%,
-    var(--theme-accent-border, rgba(164, 125, 171, 0.3)) 15%,
-    var(--theme-accent-strong, rgba(164, 125, 171, 0.7)) 50%,
-    var(--theme-accent-border, rgba(164, 125, 171, 0.3)) 85%,
-    transparent 100%
-  );
+  background: rgba(255, 255, 255, 0.08);
   transform: translateX(-50%);
   pointer-events: none;
   z-index: 5;
-  box-shadow: 0 0 12px var(--theme-accent-glow, rgba(164, 125, 171, 0.4));
+  overflow: hidden;
+  border-radius: 999px;
+}
+
+.storyline-track-fill {
+  width: 100%;
+  height: 100%;
+  transform-origin: top center;
+  transform: scaleY(var(--rail-progress, 0));
+  background: linear-gradient(
+    to bottom,
+    var(--theme-accent, #A47DAB) 0%,
+    #EDB4C7 50%,
+    var(--theme-accent, #A47DAB) 100%
+  );
+  box-shadow: 0 0 14px var(--theme-accent-glow, rgba(164, 125, 171, 0.7));
+  will-change: transform;
 }
 
 .storyline-node-dot {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   background: rgba(15, 23, 42, 0.92);
-  border: 1.5px solid var(--theme-accent, #A47DAB);
-  color: var(--theme-accent, #f2f2f2);
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
+  color: #94A3B8;
   font-size: 0.75rem;
   font-weight: 700;
-  margin-bottom: 0.75rem;
-  box-shadow: 0 0 14px var(--theme-accent-glow);
-  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.3s ease, color 0.3s ease;
+  margin-bottom: 0.85rem;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.mntn-section.is-inview .storyline-node-dot {
+  border-color: var(--theme-accent, #A47DAB);
+  color: var(--theme-accent, #f2f2f2);
+  box-shadow: 0 0 16px var(--theme-accent-glow);
 }
 
 .mntn-section-text:hover .storyline-node-dot {
@@ -394,11 +732,9 @@
   }
 }
 
-
 .mntn-footer .mntn-logo {
   margin-bottom: 0;
 }
-
 
 .mntn-footer-desc {
   font-size: 13px;
@@ -432,6 +768,35 @@
     font-size: 14px;
     letter-spacing: 1.5px;
   }
+  .mntn-section {
+    padding: 72px 28px;
+  }
+  .mntn-section-number {
+    font-size: 115px;
+    top: -65px;
+    left: -20px !important;
+  }
 }
+
+/* Accessibility: Respect Reduced Motion Preferences */
+@media (prefers-reduced-motion: reduce) {
+  .mntn-hero-bg,
+  .hero-stagger-1,
+  .hero-stagger-2,
+  .hero-stagger-3,
+  .hero-stagger-4,
+  .ambient-mote,
+  .hero-scroll-chevron,
+  .mntn-footer-ambient-glow {
+    animation: none !important;
+  }
+  .mntn-section-text,
+  .mntn-section-image-wrapper {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
 
 

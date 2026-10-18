@@ -1,9 +1,11 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, useRef } from 'react'
 import { Routes, Route } from 'react-router-dom'
 import HomePage from './pages/HomePage'
 import RulesPage from './pages/RulesPage'
 import ModulesPage from './pages/ModulesPage'
 import MasteranPage from './pages/MasteranPage'
+// ponytail: Wakanit inactive, code kept. Re-enable: uncomment import + route.
+// import LeadershipPage from './pages/LeadershipPage'
 import NotFoundPage from './pages/NotFoundPage'
 import ScrollToTop from './components/ScrollToTop'
 import FloatingNav from './components/FloatingNav'
@@ -12,10 +14,231 @@ import { LogoColorProvider } from './context/LogoColorContext'
 import { applyTimeLighting } from './utils/timeLighting'
 import { playBloomChime } from './utils/audio'
 import { triggerHaptic } from './utils/haptics'
+import { useSwipeNavigation } from './utils/useSwipeNavigation'
+import { initGyroscope } from './utils/gyroscope'
 import './styles/App.css'
 
 // Inner component so useLocation can access the BrowserRouter context from main.jsx
 function AppInner() {
+  const audioPulseTimerRef = useRef(null);
+  const bloomTimerRef = useRef(null);
+  const cursorHaloRef = useRef(null);
+  const ptrIndicatorRef = useRef(null);
+
+  // System 1: PWA Horizontal Edge-Swipe Gesture Navigation
+  useSwipeNavigation();
+
+  // System 6: Mobile Gyroscope 3D Liquid Glare
+  useEffect(() => {
+    const cleanupGyro = initGyroscope();
+    return cleanupGyro;
+  }, []);
+
+  // Next-Level Global Motion: Ambient Fluid Aurora + Desktop Velocity Cursor Halo + Tap Shockwaves
+  useEffect(() => {
+    if (
+      typeof window === 'undefined' ||
+      (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    ) {
+      return;
+    }
+
+    const isFinePointer =
+      window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    let targetX = window.innerWidth * 0.5;
+    let targetY = window.innerHeight * 0.35;
+    let currX = targetX;
+    let currY = targetY;
+    let rafId = null;
+
+    const animateCursorAndAurora = () => {
+      const dx = targetX - currX;
+      const dy = targetY - currY;
+      currX += dx * 0.24;
+      currY += dy * 0.24;
+
+      if (isFinePointer && cursorHaloRef.current) {
+        const speed = Math.min(Math.hypot(dx, dy) * 0.014, 0.32);
+        const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
+        cursorHaloRef.current.style.transform = `translate3d(${currX.toFixed(1)}px, ${currY.toFixed(1)}px, 0) translate(-50%, -50%) rotate(${angle.toFixed(1)}deg) scale(${(1 + speed).toFixed(2)}, ${(1 - speed * 0.45).toFixed(2)})`;
+      }
+
+      if (Math.abs(dx) > 0.2 || Math.abs(dy) > 0.2) {
+        rafId = window.requestAnimationFrame(animateCursorAndAurora);
+      } else {
+        rafId = null;
+      }
+    };
+
+    const handleGlobalPointerMove = (e) => {
+      targetX = e.clientX;
+      targetY = e.clientY;
+      const pctX = ((e.clientX / Math.max(window.innerWidth, 1)) * 100).toFixed(1);
+      const pctY = ((e.clientY / Math.max(window.innerHeight, 1)) * 100).toFixed(1);
+      document.documentElement.style.setProperty('--aura-x', `${pctX}%`);
+      document.documentElement.style.setProperty('--aura-y', `${pctY}%`);
+
+      if (isFinePointer && cursorHaloRef.current) {
+        const interactive = e.target?.closest?.(
+          'a, button, [role="button"], input, .rule-card, .module-card, .bento-box, .bento-card'
+        );
+        cursorHaloRef.current.classList.toggle('is-interactive', Boolean(interactive));
+        if (!rafId) {
+          rafId = window.requestAnimationFrame(animateCursorAndAurora);
+        }
+      }
+    };
+
+    const handleGlobalPointerDown = (e) => {
+      // Recommendation 4: Localized Pointer Tap/Click Shockwave Ripple
+      const ripple = document.createElement('div');
+      ripple.className = 'tap-shockwave-ripple';
+      ripple.style.left = `${e.clientX}px`;
+      ripple.style.top = `${e.clientY}px`;
+      document.body.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 460);
+    };
+
+    window.addEventListener('pointermove', handleGlobalPointerMove, { passive: true });
+    window.addEventListener('pointerdown', handleGlobalPointerDown, { passive: true });
+    return () => {
+      window.removeEventListener('pointermove', handleGlobalPointerMove);
+      window.removeEventListener('pointerdown', handleGlobalPointerDown);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
+
+  // Recommendation 13: Mobile PWA Elastic Pull-to-Refresh with Flower Bloom
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    let startY = 0;
+    let pulling = false;
+    let pullDist = 0;
+    let bloomResetTimer = null;
+
+    const onTouchStart = (e) => {
+      if (window.scrollY <= 2 && e.touches.length === 1) {
+        startY = e.touches[0].clientY;
+        pulling = true;
+        pullDist = 0;
+      } else {
+        pulling = false;
+      }
+    };
+
+    const onTouchMove = (e) => {
+      if (!pulling || window.scrollY > 2) return;
+      const dy = e.touches[0].clientY - startY;
+      if (dy > 8) {
+        pullDist = Math.min((dy - 8) * 0.42, 72);
+        if (ptrIndicatorRef.current) {
+          ptrIndicatorRef.current.style.setProperty('--ptr-pull', `${pullDist.toFixed(1)}px`);
+          ptrIndicatorRef.current.style.setProperty('--ptr-rot', `${(pullDist * 2.8).toFixed(0)}deg`);
+          ptrIndicatorRef.current.classList.add('is-pulling');
+        }
+      }
+    };
+
+    const onTouchEnd = () => {
+      if (!pulling) return;
+      pulling = false;
+      const indicator = ptrIndicatorRef.current;
+      if (!indicator) return;
+
+      if (pullDist >= 52) {
+        triggerHaptic([14, 30, 18]);
+        playBloomChime();
+        indicator.classList.add('is-blooming');
+        if (bloomResetTimer) clearTimeout(bloomResetTimer);
+        bloomResetTimer = setTimeout(() => {
+          indicator.classList.remove('is-blooming', 'is-pulling');
+          indicator.style.setProperty('--ptr-pull', '0px');
+        }, 620);
+      } else {
+        indicator.classList.remove('is-pulling');
+        indicator.style.setProperty('--ptr-pull', '0px');
+      }
+      pullDist = 0;
+    };
+
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchmove', onTouchMove, { passive: true });
+    window.addEventListener('touchend', onTouchEnd, { passive: true });
+    return () => {
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchmove', onTouchMove);
+      window.removeEventListener('touchend', onTouchEnd);
+      if (bloomResetTimer) clearTimeout(bloomResetTimer);
+    };
+  }, []);
+
+  // System 8: Velocity-Aware Scroll Inertia Tilt
+  useEffect(() => {
+    if (
+      typeof window === 'undefined' ||
+      (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    ) {
+      return;
+    }
+
+    let lastY = window.scrollY;
+    let lastTime = performance.now();
+    let ticking = false;
+    let rafId = null;
+    let resetTimer = null;
+
+    const updateInertia = () => {
+      const now = performance.now();
+      const currentY = window.scrollY;
+      const dt = Math.max(now - lastTime, 16);
+      const velocity = (currentY - lastY) / dt; // px per ms
+      const tilt = Math.max(-2.5, Math.min(2.5, velocity * 1.15));
+
+      document.documentElement.style.setProperty('--scroll-inertia', `${tilt.toFixed(2)}deg`);
+
+      lastY = currentY;
+      lastTime = now;
+      ticking = false;
+
+      if (resetTimer) clearTimeout(resetTimer);
+      resetTimer = setTimeout(() => {
+        document.documentElement.style.setProperty('--scroll-inertia', '0deg');
+      }, 120);
+    };
+
+    const handleScroll = () => {
+      if (!ticking) {
+        rafId = window.requestAnimationFrame(updateInertia);
+        ticking = true;
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+      if (resetTimer) clearTimeout(resetTimer);
+    };
+  }, []);
+
+  // System 10: Audio-Visual Coupled Synesthesia
+  useEffect(() => {
+    const handleAudioPulse = () => {
+      document.body.classList.add('audio-pulse-active');
+      if (audioPulseTimerRef.current) clearTimeout(audioPulseTimerRef.current);
+      audioPulseTimerRef.current = setTimeout(() => {
+        document.body.classList.remove('audio-pulse-active');
+      }, 240);
+    };
+
+    window.addEventListener('lycoris:audio-pulse', handleAudioPulse);
+    return () => {
+      window.removeEventListener('lycoris:audio-pulse', handleAudioPulse);
+      if (audioPulseTimerRef.current) clearTimeout(audioPulseTimerRef.current);
+    };
+  }, []);
+
   // Concept D: Time-of-Day Adaptive Lighting
   useEffect(() => {
     applyTimeLighting();
@@ -42,17 +265,32 @@ function AppInner() {
 
       // Kinetic Typography Resonance Flare - using body class
       document.body.classList.add('bloom-active');
-      setTimeout(() => {
+      if (bloomTimerRef.current) clearTimeout(bloomTimerRef.current);
+      bloomTimerRef.current = setTimeout(() => {
         document.body.classList.remove('bloom-active');
       }, 850);
     };
 
     window.addEventListener('lycoris:bloom', handleBloom);
-    return () => window.removeEventListener('lycoris:bloom', handleBloom);
+    return () => {
+      window.removeEventListener('lycoris:bloom', handleBloom);
+      if (bloomTimerRef.current) clearTimeout(bloomTimerRef.current);
+    };
   }, []);
 
   return (
     <div className="app-container">
+      {/* Recommendation 1: Interactive Ambient Fluid Aurora Mesh */}
+      <div className="ambient-aurora-mesh" aria-hidden="true" />
+
+      {/* Recommendation 5: Desktop Velocity-Aware Magnetic Fluid Cursor Halo */}
+      <div ref={cursorHaloRef} className="cursor-fluid-halo" aria-hidden="true" />
+
+      {/* Recommendation 13: Mobile PWA Elastic Pull-to-Refresh Bloom Indicator */}
+      <div ref={ptrIndicatorRef} className="ptr-bloom-indicator" aria-hidden="true">
+        <span className="ptr-flower-glyph">✿</span>
+      </div>
+
       {/* Cinematic Film Grain Overlay (Bento 2.0) */}
       <div className="film-grain" aria-hidden="true" />
 
@@ -68,6 +306,7 @@ function AppInner() {
           <Route path="/rules" element={<RulesPage />} />
           <Route path="/modules" element={<ModulesPage />} />
           <Route path="/masteran" element={<MasteranPage />} />
+          {/* <Route path="/leader" element={<LeadershipPage />} /> */}
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </div>

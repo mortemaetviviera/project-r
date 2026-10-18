@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lycoris-cache-v2';
+const CACHE_NAME = 'lycoris-cache-v3';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -10,7 +10,14 @@ const STATIC_ASSETS = [
   '/logo/logo-red.svg',
   '/mntn-hero.png',
   '/adobe.png',
-  '/figma.png'
+  '/figma.png',
+  '/gambar-1.jpeg',
+  '/gambar-2.jpeg',
+  '/gambar-3.jpeg',
+  '/gambar-4.jpeg',
+  '/gambar-5.jpeg',
+  '/gambar-6.jpeg',
+  '/gambar-7.jpeg'
 ];
 
 self.addEventListener('install', (event) => {

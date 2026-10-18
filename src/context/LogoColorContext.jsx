@@ -1,6 +1,4 @@
 import React, { createContext, useContext, useState, useCallback, useEffect, useRef, useMemo } from 'react';
-import { triggerHaptic } from '../utils/haptics';
-import { playTick } from '../utils/audio';
 
 const COLOR_SEQUENCE = ['white', 'red', 'purple'];
 
@@ -20,7 +18,7 @@ const COLOR_RGB = {
 const COLOR_TEXT = {
   white:  '#040B16', // dark slate for contrast on white background
   red:    '#f2f2f2',
-  purple: '#f2f2f2',
+  purple: '#040B16', // dark slate for 6.4:1 WCAG AA contrast on #A47DAB lavender background
 };
 
 const COLOR_BORDER_GRADIENTS = {
@@ -45,8 +43,6 @@ export const LogoColorProvider = ({ children }) => {
 
   const cycleColor = useCallback(() => {
     if (isAnimating) return;
-    playTick();
-    triggerHaptic(18); // subtle pulse on logo color change
     setIsAnimating(true);
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
     timeoutRef.current = setTimeout(() => {
@@ -88,6 +84,7 @@ export const LogoColorProvider = ({ children }) => {
   );
 };
 
+// oxlint-disable-next-line react/only-export-components
 export const useLogoColor = () => {
   const ctx = useContext(LogoColorContext);
   if (!ctx) throw new Error('useLogoColor must be used inside LogoColorProvider');

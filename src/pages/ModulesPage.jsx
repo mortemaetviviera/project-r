@@ -1,38 +1,64 @@
-import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState, useEffect, useRef } from 'react';
+import { useViewTransitionNavigate } from '../utils/viewTransitionNavigate';
 import ModuleCard from '../components/ModuleCard';
 import LogoIcon from '../components/LogoIcon';
 import { triggerHaptic } from '../utils/haptics';
-import { handlePointerMove } from '../utils/pointerMove';
+import {
+  handlePointerMove,
+  handlePointerLeave,
+  handleMagneticMove,
+  handleMagneticLeave,
+} from '../utils/pointerMove';
+import { useStaggerReveal } from '../utils/useStaggerReveal';
+import { useTextDecrypt, useCountUp, triggerConfettiBurst } from '../utils/motionEffects';
 import { playTick, playSuccessPop } from '../utils/audio';
 import { linksData, STORAGE_KEY, figmaModules, psModules } from '../data/modulesData';
 import '../styles/ModulesPage.css';
 
 const ModulesPage = () => {
+  const navigate = useViewTransitionNavigate();
+  const staggerRef = useStaggerReveal();
+  const bloomTimeoutRef = useRef(null);
+  const pageTitleText = useTextDecrypt('MANGAD BELAJARNYA LUV');
+  const goBack = () => {
+    playTick();
+    triggerHaptic(12);
+    navigate(-1);
+  };
   const [progress, setProgress] = useState(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       return saved ? JSON.parse(saved) : {};
-    } catch (e) {
-      console.warn(`[Lycoris Modules] Failed to load module progress from localStorage key "${STORAGE_KEY}":`, e);
+    } catch {
       return {};
     }
   });
 
   useEffect(() => {
+    return () => {
+      if (bloomTimeoutRef.current) clearTimeout(bloomTimeoutRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
       window.dispatchEvent(new CustomEvent('lycoris:progress', { detail: progress }));
-    } catch (e) {
-      console.error(`[Lycoris Modules] Failed to persist module progress to localStorage key "${STORAGE_KEY}":`, e);
+    } catch {
+      // Ignore storage write errors in restricted browsing modes
     }
   }, [progress]);
 
-  const toggleComplete = (num) => {
+  const toggleComplete = (num, e) => {
     const isNowDone = !progress[num];
     if (isNowDone) {
       playSuccessPop();
       triggerHaptic(25);
+
+      const rect = e?.currentTarget?.getBoundingClientRect?.();
+      const burstX = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
+      const burstY = rect ? rect.top + rect.height / 2 : window.innerHeight / 2;
+      triggerConfettiBurst(burstX, burstY);
 
       // Milestone check: trigger Super Bloom when track or course completes
       const nextProgress = { ...progress, [num]: true };
@@ -43,9 +69,11 @@ const ModulesPage = () => {
       const justCompletedPs = pDone === 5 && psModules.includes(num);
 
       if (tDone === 10 || justCompletedFigma || justCompletedPs) {
-        setTimeout(() => {
+        if (bloomTimeoutRef.current) clearTimeout(bloomTimeoutRef.current);
+        bloomTimeoutRef.current = setTimeout(() => {
+          triggerConfettiBurst(window.innerWidth / 2, window.innerHeight * 0.35);
           window.dispatchEvent(new CustomEvent('lycoris:bloom', {
-            detail: { milestone: true, total: tDone }
+            detail: { milestone: true, total: tDone, x: burstX, y: burstY }
           }));
         }, 120);
       }
@@ -68,10 +96,12 @@ const ModulesPage = () => {
   // Figma calculations
   const figmaCompleted = figmaModules.filter(n => progress[n]).length;
   const figmaPercent = Math.round((figmaCompleted / figmaModules.length) * 100);
+  const animatedFigmaPercent = useCountUp(figmaPercent);
 
   // Photoshop calculations
   const psCompleted = psModules.filter(n => progress[n]).length;
   const psPercent = Math.round((psCompleted / psModules.length) * 100);
+  const animatedPsPercent = useCountUp(psPercent);
 
   // Overall total
   const totalCompleted = figmaCompleted + psCompleted;
@@ -85,7 +115,7 @@ const ModulesPage = () => {
   };
 
   return (
-    <div className="modules-page animate-fade-in">
+    <div ref={staggerRef} className="modules-page animate-fade-in">
       <img
         className="modules-bg"
         src="/gambar-3.jpeg"
@@ -93,16 +123,22 @@ const ModulesPage = () => {
       />
 
       <div className="header-nav header-nav--split">
-        <Link to="/rules" className="btn btn-secondary">
+        <button
+          type="button"
+          onClick={goBack}
+          onPointerMove={handleMagneticMove}
+          onPointerLeave={handleMagneticLeave}
+          className="btn btn-secondary magnetic-btn"
+        >
           &larr; balik ke page sebelumnya
-        </Link>
+        </button>
         <LogoIcon size={36} staticColor={false} />
       </div>
 
-      <h1 className="modules-title text-aurora-kinetic">MANGAD BELAJARNYA LUV</h1>
+      <h1 className="modules-title text-aurora-kinetic">{pageTitleText}</h1>
 
       {/* Separated Dual Progress Dashboard */}
-      <div className="progress-dashboard">
+      <div className="progress-dashboard stagger-item">
         <div className="progress-dashboard-top">
           <div>
             <div className="progress-title">Progres belajar kamu neh</div>
@@ -122,8 +158,9 @@ const ModulesPage = () => {
         <div className="dual-progress-grid">
           {/* Figma Track Progress */}
           <div
-            className="track-progress-card figma-track"
+            className="track-progress-card figma-track stagger-item"
             onPointerMove={handlePointerMove}
+            onPointerLeave={handlePointerLeave}
           >
             <div className="track-header">
               <div className="track-icon-title">
@@ -132,7 +169,7 @@ const ModulesPage = () => {
               </div>
               <div className="track-stats">
                 <span className="track-numbers">{figmaCompleted} / 5</span>
-                <span className="track-percent">({figmaPercent}%)</span>
+                <span className="track-percent">({animatedFigmaPercent}%)</span>
               </div>
             </div>
             <div className="progress-track">
@@ -148,8 +185,9 @@ const ModulesPage = () => {
 
           {/* Adobe Photoshop Track Progress */}
           <div
-            className="track-progress-card photoshop-track"
+            className="track-progress-card photoshop-track stagger-item"
             onPointerMove={handlePointerMove}
+            onPointerLeave={handlePointerLeave}
           >
             <div className="track-header">
               <div className="track-icon-title">
@@ -158,7 +196,7 @@ const ModulesPage = () => {
               </div>
               <div className="track-stats">
                 <span className="track-numbers">{psCompleted} / 5</span>
-                <span className="track-percent">({psPercent}%)</span>
+                <span className="track-percent">({animatedPsPercent}%)</span>
               </div>
             </div>
             <div className="progress-track">
@@ -175,7 +213,7 @@ const ModulesPage = () => {
       </div>
 
       {/* Figma Modules Group */}
-      <div className="module-group">
+      <div className="module-group stagger-item">
         <div className="group-header">
           <div className="group-icon" style={{ backgroundColor: '#2C2D33', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <img src="/figma.png" alt="Figma logo" width="24" height="24" />
@@ -202,7 +240,7 @@ const ModulesPage = () => {
       </div>
 
       {/* Adobe Photoshop Modules Group */}
-      <div className="module-group">
+      <div className="module-group stagger-item">
         <div className="group-header">
           <div className="group-icon" style={{ background: 'linear-gradient(135deg, #001E36 0%, #000000 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <img src="/adobe.png" alt="Adobe logo" width="24" height="24" />
@@ -232,3 +270,4 @@ const ModulesPage = () => {
 };
 
 export default ModulesPage;
+
