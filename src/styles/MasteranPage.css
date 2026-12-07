@@ -1060,22 +1060,29 @@
 }
 
 /* Header: Vault Masthead (desktop split, mobile stack) */
-@property --reveal {
-  syntax: '<percentage>';
-  inherits: true;
-  initial-value: 100%;
+/* Opening choreography: transform + opacity only. fill-mode is `backwards` so the
+   .is-search-active transitions can take over once each animation has finished. */
+@keyframes masteranLineRise {
+  from { opacity: 0; transform: translate3d(0, 108%, 0); }
 }
 
-@keyframes masteranReveal {
-  from, to {
-    -webkit-mask-image: linear-gradient(90deg, #000 var(--reveal), transparent calc(var(--reveal) + 12%));
-    mask-image: linear-gradient(90deg, #000 var(--reveal), transparent calc(var(--reveal) + 12%));
-  }
-  from { --reveal: 0%; }
+@keyframes masteranLineRiseMobile {
+  from { opacity: 0; transform: translate3d(0, 68%, 0); }
+}
+
+@keyframes masteranRuleDraw {
+  from { opacity: 0; transform: scaleX(0); }
+}
+
+@keyframes masteranRailDraw {
+  from { opacity: 0; transform: scaleY(0); }
+}
+
+@keyframes masteranNoteSlide {
+  from { opacity: 0; transform: translate3d(-12px, 0, 0); }
 }
 
 .page-intro-header.masteran-header {
-  --reveal: 100%;
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
@@ -1110,11 +1117,32 @@
   line-height: 1.05;
   letter-spacing: -0.02em;
   text-wrap: balance;
-  /* Reveal edge trails DecryptText (280ms, left to right) so scrambled glyphs stay masked.
-     Second animation keeps the aurora colour shift that this rule would otherwise replace. */
-  animation:
-    masteranReveal 360ms linear backwards,
-    auroraFlow 8s ease-in-out infinite;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1), transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Each line is a mask slot. text-aurora-kinetic lives on the inner span: overflow:hidden
+   on an ancestor of the clipped text would break background-clip:text in Chromium/Safari. */
+.masteran-title-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.masteran-title-line-inner {
+  display: inline-block;
+}
+
+/* .masteran-title prefix out-ranks .text-aurora-kinetic (index.css), which also sets `animation`. */
+.masteran-title .masteran-title-line-inner--1 {
+  animation: masteranLineRise 520ms cubic-bezier(0.16, 1, 0.3, 1) backwards, auroraFlow 8s ease-in-out infinite;
+}
+
+.masteran-title .masteran-title-line-inner--2 {
+  animation: masteranLineRise 520ms cubic-bezier(0.16, 1, 0.3, 1) 80ms backwards, auroraFlow 8s ease-in-out infinite;
 }
 
 .masteran-header-rule {
@@ -1124,6 +1152,9 @@
   border-radius: 9999px;
   background: linear-gradient(90deg, var(--theme-accent-on-dark, #f2f2f2), transparent);
   box-shadow: 0 0 12px var(--theme-accent-glow, rgba(255, 255, 255, 0.35));
+  transform-origin: left center;
+  animation: masteranRuleDraw 460ms cubic-bezier(0.16, 1, 0.3, 1) 150ms backwards;
+  transition: opacity 0.25s ease, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s ease;
 }
 
 /* Side note: transparent, accent rail, no glass */
@@ -1133,17 +1164,60 @@
   margin: 0;
   padding: 0.35rem 0 0.35rem 1.15rem;
   border: 0;
-  border-left: 3px solid var(--theme-accent-on-dark, #f2f2f2);
+  border-left: 0;
   border-radius: 0;
   background: linear-gradient(90deg, rgba(10, 16, 30, 0.55), rgba(10, 16, 30, 0) 92%);
   box-shadow: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   overflow: visible;
+  transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1), transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Vertical accent rail: drawn top to bottom, separate from the sliding note body. */
 .page-intro-note.masteran-note::before {
-  content: none;
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: auto;
+  width: 3px;
+  height: auto;
+  transform: none;
+  border-radius: 9999px;
+  background: var(--theme-accent-on-dark, #f2f2f2);
+  opacity: 1;
+  transform-origin: top center;
+  animation: masteranRailDraw 420ms cubic-bezier(0.16, 1, 0.3, 1) 200ms backwards;
+}
+
+.masteran-note-body {
+  animation: masteranNoteSlide 460ms cubic-bezier(0.16, 1, 0.3, 1) 240ms backwards;
+  transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1), transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Search-reactive masthead. Applied to children, not the header: the header owns the
+   scroll-driven masteranHeaderOut animation (animation-timeline: view()). */
+.page-intro-header.masteran-header.is-search-active .masteran-title,
+.page-intro-header.masteran-header.is-search-active .masteran-note {
+  opacity: 0.52;
+  transform: translate3d(0, -4px, 0);
+}
+
+.page-intro-header.masteran-header.is-search-active .masteran-header-rule {
+  transform: scaleX(1.08);
+  box-shadow: 0 0 18px var(--theme-accent-glow, rgba(237, 180, 199, 0.55));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .masteran-note-icon {
+    transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .page-intro-note.masteran-note:hover .masteran-note-icon {
+    transform: rotate(-6deg) scale(1.08);
+  }
 }
 
 .page-intro-note.masteran-note p {
@@ -1178,10 +1252,31 @@
     width: 100%;
     height: 150px;
   }
+}
 
-  /* Mobile rule: no aurora animation. Reveal only. */
-  .page-intro-header.masteran-header .masteran-title {
-    animation: masteranReveal 360ms linear backwards;
+/* Phones and touch: no infinite aurora, one short rise (~420ms total). */
+@media (hover: none), (pointer: coarse), (max-width: 768px) {
+  .masteran-title .masteran-title-line-inner--1 {
+    animation: masteranLineRiseMobile 360ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+
+  .masteran-title .masteran-title-line-inner--2 {
+    animation: masteranLineRiseMobile 360ms cubic-bezier(0.16, 1, 0.3, 1) 60ms backwards;
+  }
+
+  .masteran-header-rule {
+    animation-duration: 320ms;
+    animation-delay: 110ms;
+  }
+
+  .page-intro-note.masteran-note::before {
+    animation-duration: 300ms;
+    animation-delay: 140ms;
+  }
+
+  .masteran-note-body {
+    animation-duration: 320ms;
+    animation-delay: 170ms;
   }
 }
 
@@ -1202,10 +1297,20 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .page-intro-header.masteran-header,
-  .page-intro-header.masteran-header .masteran-title,
   .vault-inspector-body,
   .pinned-chip {
     animation: none;
+  }
+
+  .page-intro-header.masteran-header,
+  .masteran-title .masteran-title-line-inner,
+  .masteran-header-rule,
+  .page-intro-note.masteran-note,
+  .page-intro-note.masteran-note::before,
+  .masteran-note-body,
+  .masteran-note-icon,
+  .page-intro-header.masteran-header .masteran-title {
+    animation: none !important;
+    transition: none !important;
   }
 }

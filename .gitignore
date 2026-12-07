@@ -38,3 +38,7 @@ reference-docs/
 wakanit_prep/
 .hermes
 docs
+
+# All markdown stays local except the README
+*.md
+!/README.md

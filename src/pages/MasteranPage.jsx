@@ -7,7 +7,6 @@ import {
   handleMagneticLeave,
 } from '../utils/pointerMove';
 import { useStaggerReveal } from '../hooks/useStaggerReveal';
-import { DecryptText } from '../components/MotionText';
 import { playTick, playSuccessPop } from '../utils/audio';
 import { copyToClipboard } from '../utils/clipboard';
 import { scheduleCloudPush } from '../utils/cloudSync';
@@ -134,6 +133,7 @@ const MasteranPage = () => {
   const staggerRef = useStaggerReveal();
 
   const [searchQuery, setSearchQuery] = useState('');
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [subjectTypeFilter, setSubjectTypeFilter] = useState('all');
   const [activeSemesterId, setActiveSemesterId] = useState(semestersData[0].id);
   const [copiedId, setCopiedId] = useState(null);
@@ -149,6 +149,7 @@ const MasteranPage = () => {
   const sidebarRef = useRef(null);
 
   const cleanQuery = searchQuery.trim().toLowerCase();
+  const isSearchActive = isSearchFocused || Boolean(cleanQuery);
   const isCrossFolderMode = Boolean(cleanQuery) || subjectTypeFilter === 'pinned';
 
   useEffect(() => {
@@ -504,16 +505,27 @@ const MasteranPage = () => {
         <LogoIcon size={36} staticColor={false} />
       </div>
 
-      <header className="page-intro-header masteran-header">
-        <h1 className="modules-title masteran-title text-aurora-kinetic">
-          <DecryptText text="MASTERAN PUNYA KU NIEH" />
+      <header className={`page-intro-header masteran-header ${isSearchActive ? 'is-search-active' : ''}`}>
+        <h1 className="modules-title masteran-title" aria-label="MASTERAN PUNYA KU NIEH">
+          <span className="masteran-title-line">
+            <span className="masteran-title-line-inner masteran-title-line-inner--1 text-aurora-kinetic">
+              MASTERAN
+            </span>
+          </span>
+          <span className="masteran-title-line">
+            <span className="masteran-title-line-inner masteran-title-line-inner--2 text-aurora-kinetic">
+              PUNYA KU NIEH
+            </span>
+          </span>
         </h1>
         <span className="masteran-header-rule" aria-hidden="true" />
         <div className="page-intro-note masteran-note">
-          <span className="masteran-note-icon" aria-hidden="true"><Icons.Folder size={16} /></span>
-          <p>
-            cause of different curriculum, jadinya banyak yang beda tiap semesternya. tinggal cari-cari dah tuh mana matkul yang lagi kamu ambil. isinya dah jadi zip and sizenya beda-beda hehe. yaa siapa tau kepake luv nieh masteran.
-          </p>
+          <div className="masteran-note-body">
+            <span className="masteran-note-icon" aria-hidden="true"><Icons.Folder size={16} /></span>
+            <p>
+              cause of different curriculum, jadinya banyak yang beda tiap semesternya. tinggal cari-cari dah tuh mana matkul yang lagi kamu ambil. isinya dah jadi zip and sizenya beda-beda hehe. yaa siapa tau kepake luv nieh masteran.
+            </p>
+          </div>
         </div>
       </header>
 
@@ -529,6 +541,8 @@ const MasteranPage = () => {
             placeholder="cari matkul, praktikum, atau folder di sini..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
+            onFocus={() => setIsSearchFocused(true)}
+            onBlur={() => setIsSearchFocused(false)}
             aria-label="Cari mata kuliah"
           />
           {!searchQuery && (

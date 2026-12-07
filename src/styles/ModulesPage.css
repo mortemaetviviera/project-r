@@ -294,8 +294,7 @@ button.studio-header-count:focus-visible,
   .studio-title-rule::before,
   .studio-title-rule::after,
   .studio-live-dot,
-  .studio-live-dot::after,
-  .timeline-rail {
+  .studio-live-dot::after {
     animation: none;
     transition: none;
   }
@@ -1122,6 +1121,13 @@ button.studio-header-count:focus-visible,
 @media (hover: none), (pointer: coarse), (max-width: 768px) {
   .timeline-rail {
     animation-duration: 180ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timeline-rail,
+  .milestone-step.is-jump-highlighted .milestone-row::after {
+    animation: none;
   }
 }
 

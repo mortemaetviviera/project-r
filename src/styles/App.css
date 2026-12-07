@@ -702,14 +702,6 @@
     rotateY(var(--rotate-y, 0deg));
 }
 
-.bento-card.stagger-item.is-inview {
-  transform: perspective(900px)
-    rotateX(var(--rotate-x, 0deg))
-    rotateY(var(--rotate-y, 0deg))
-    translateY(0)
-    scale(1);
-}
-
 .bento-cabinet-card.stagger-item.is-inview,
 .bento-tupoksi-card.stagger-item.is-inview,
 .bento-proker-card.stagger-item.is-inview,

@@ -105,6 +105,21 @@ export const cabinetComparison = [
     role: 'sekretaris',
     y2025: 'Aisyah Aulia A. P.',
     y2026: 'Oktavia Damayanti'
+  },
+  {
+    role: 'kadiv media',
+    y2025: 'Bintang Al Harits',
+    y2026: 'Afif'
+  },
+  {
+    role: 'kadiv informasi',
+    y2025: 'Ezar Hardin',
+    y2026: 'Rafi Byzan'
+  },
+  {
+    role: 'kadiv humas',
+    y2025: 'Janottama Ale',
+    y2026: 'Mario'
   }
 ];
 
@@ -230,7 +245,7 @@ export const workPrograms2026 = [
   {
     name: 'INFOGRAFIS',
     scale: 'KECIL',
-    pj: 'media',
+    pj: 'Fajar (Media) · Kevin, Naila, Luna, Naura [bergilir sesuai urutan] (Informasi)',
     budget: 'Rp 0',
     target: 'Publik',
     tujuan: 'Tersampaikan ucapan peringatan hari besar melalui Instagram HIMASKOM.'
@@ -238,7 +253,7 @@ export const workPrograms2026 = [
   {
     name: 'MEDITEKKOM',
     scale: 'KECIL',
-    pj: 'media',
+    pj: 'Faris (Media) · Kevin, Naila, Luna, Naura [bergilir sesuai urutan] (Informasi)',
     budget: 'Rp 0',
     target: 'Publik',
     tujuan: 'Memberikan informasi menarik tentang kegiatan yang berlangsung di HIMASKOM dan seputar Teknik Komputer.'
@@ -246,7 +261,13 @@ export const workPrograms2026 = [
   {
     name: 'TELNET',
     scale: 'KECIL',
-    pj: 'informasi',
+    pj: 'Informasi (Jadwal Piket)',
+    pjSchedule: [
+      { days: 'Senin - Selasa', person: 'Kevin' },
+      { days: 'Rabu - Kamis', person: 'Naila' },
+      { days: 'Jumat - Sabtu', person: 'Luna' },
+      { days: 'Minggu', person: 'Naura' },
+    ],
     budget: 'Rp 0',
     target: 'Publik dan civitas Teknik Komputer',
     tujuan: 'Menjadikan sarana bagi HIMASKOM untuk menyebarkan informasi melalui media sosial di Instagram HIMASKOM.'
@@ -254,7 +275,7 @@ export const workPrograms2026 = [
   {
     name: 'CEDC',
     scale: 'KECIL',
-    pj: 'media, informasi',
+    pj: 'Rafian (Media), Kevin (Informasi)',
     budget: 'Rp 0',
     target: 'Publik',
     tujuan: 'Pengurus HIMASKOM mampu mendesain post sesuai dengan SOP desain yang telah ditetapkan.'
@@ -262,7 +283,7 @@ export const workPrograms2026 = [
   {
     name: 'DIGITAL & COMPANY PROFILE',
     scale: 'BESAR',
-    pj: 'Zian, Rafa',
+    pj: 'Rafa (Digiprof), Zian (Comprof)',
     budget: 'Rp 0',
     target: 'Publik',
     tujuan: 'HIMASKOM memiliki profil digital dari setiap anggota dan pengurusnya, kemudian memiliki video company profile mengenai identitas HIMASKOM.'
@@ -278,7 +299,7 @@ export const workPrograms2026 = [
   {
     name: 'TIKTOK',
     scale: 'KECIL',
-    pj: 'Naura, fatih',
+    pj: 'Fatih (Media), Naura (Informasi)',
     budget: 'Rp 0',
     target: 'Acara yang diselenggarakan HIMASKOM',
     tujuan: 'Mendokumentasikan kegiatan-kegiatan, program kerja, dan konten menarik oleh anggota HIMASKOM pada aplikasi Tiktok.'
@@ -286,7 +307,7 @@ export const workPrograms2026 = [
   {
     name: 'PODCAST',
     scale: 'SEDANG',
-    pj: 'informasi',
+    pj: 'Luna (Informasi)',
     budget: 'Rp 300.000',
     target: 'Publik dan civitas Teknik Komputer',
     tujuan: 'Menjadikan sarana untuk menyebarkan informasi dan diskusi seputar topik relevan dan menarik melalui obrolan santai bagi civitas Teknik Komputer.'
@@ -294,7 +315,7 @@ export const workPrograms2026 = [
   {
     name: 'PARTNERSHIP',
     scale: 'SEDANG',
-    pj: 'humas',
+    pj: 'Farel (Humas)',
     budget: 'Rp 0',
     target: 'Setiap anggota HIMASKOM dan tempat-tempat usaha.',
     tujuan: 'Membangun kerjasama dan relasi dengan pihak eksternal untuk mendukung kegiatan HIMASKOM.'
@@ -302,7 +323,7 @@ export const workPrograms2026 = [
   {
     name: 'MEDIA PARTNER',
     scale: 'SEDANG',
-    pj: 'FARRAS',
+    pj: 'Faaza (Humas)',
     budget: 'Rp 0',
     target: 'Setiap anggota HIMASKOM dan tempat-tempat usaha.',
     tujuan: 'Membangun kerjasama dan relasi dengan pihak eksternal untuk mendukung kegiatan HIMASKOM.'
@@ -310,7 +331,7 @@ export const workPrograms2026 = [
   {
     name: 'STUDI BANDING',
     scale: 'BESAR',
-    pj: 'Depa, Abel',
+    pj: 'Deva, Abel (Humas)',
     budget: 'Rp 4.000.000',
     target: 'HIMASKOM dan organisasi lain',
     tujuan: 'Menjalin hubungan baik, bertukar ilmu, informasi, dan pengalaman dengan organisasi luar HIMASKOM.'

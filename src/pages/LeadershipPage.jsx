@@ -7,6 +7,8 @@ import { copyToClipboard } from '../utils/clipboard';
 import {
   handlePointerMove,
   handlePointerLeave,
+  handleSpotlightMove,
+  handleSpotlightLeave,
   handleMagneticMove,
   handleMagneticLeave,
 } from '../utils/pointerMove';
@@ -114,6 +116,8 @@ const LeadershipPage = () => {
   const [activeProkerScale, setActiveProkerScale] = useState('ALL');
   const [copiedKey, setCopiedKey] = useState(null);
   const copyTimeoutRef = useRef(null);
+  const heroCoverRef = useRef(null);
+  const dockRef = useRef(null);
 
   const staggerContainerRef = useStaggerReveal([activeRoleGroup]);
 
@@ -162,6 +166,29 @@ const LeadershipPage = () => {
       if (rafId !== null) window.cancelAnimationFrame(rafId);
     };
   }, []);
+
+  // Pause hero loops (motes, ring, title aurora) once the cover leaves the viewport.
+  useEffect(() => {
+    const hero = heroCoverRef.current;
+    if (!hero || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(
+      ([entry]) => hero.classList.toggle('is-offscreen', !entry.isIntersecting),
+      { threshold: 0 }
+    );
+    io.observe(hero);
+    return () => io.disconnect();
+  }, []);
+
+  // Phones: keep the active chapter button centred in the sideways dock, without moving page scroll.
+  useEffect(() => {
+    const dock = dockRef.current;
+    if (!dock || !window.matchMedia('(max-width: 640px)').matches) return;
+    const btn = dock.querySelector('[aria-current="location"]');
+    if (!btn) return;
+    const left = btn.offsetLeft - (dock.clientWidth - btn.offsetWidth) / 2;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    dock.scrollTo({ left: Math.max(0, left), behavior: reduce ? 'auto' : 'smooth' });
+  }, [activeChapter]);
 
   const scrollToChapter = (id) => {
     playTick();
@@ -263,9 +290,10 @@ const LeadershipPage = () => {
       </div>
 
       <header
+        ref={heroCoverRef}
         className="page-intro-header leadership-header wakanit-cover"
-        onPointerMove={handlePointerMove}
-        onPointerLeave={handlePointerLeave}
+        onPointerMove={handleSpotlightMove}
+        onPointerLeave={handleSpotlightLeave}
       >
         <div className="wakanit-motes" aria-hidden="true">
           {Array.from({ length: 6 }).map((_, i) => (
@@ -276,9 +304,11 @@ const LeadershipPage = () => {
         <h1 className="leadership-title wakanit-title text-aurora-kinetic"><DecryptText text="DEMM JADI WAKANIT" /></h1>
         <div className="wakanit-emblem">
           <div className="wakanit-emblem-core">
-            <svg className="wakanit-ring" viewBox="0 0 160 160" aria-hidden="true">
+            <svg className="wakanit-ring wakanit-ring-track-svg" viewBox="0 0 160 160" aria-hidden="true">
               <circle className="wakanit-ring-track" cx="80" cy="80" r="70" />
-              <circle className="wakanit-ring-pulse" cx="80" cy="80" r="70" />
+            </svg>
+            <svg className="wakanit-ring wakanit-ring-arc-svg" viewBox="0 0 160 160" aria-hidden="true">
+              <circle className="wakanit-ring-arc" cx="80" cy="80" r="70" />
             </svg>
             <LogoIcon size={52} staticColor={false} />
           </div>
@@ -290,7 +320,7 @@ const LeadershipPage = () => {
         </div>
       </header>
 
-      <nav className="leader-chapter-dock" aria-label="Navigasi bab halaman Wakanit">
+      <nav ref={dockRef} className="leader-chapter-dock" aria-label="Navigasi bab halaman Wakanit">
         {CHAPTERS.map((chap) => (
           <button
             key={chap.id}
@@ -315,8 +345,8 @@ const LeadershipPage = () => {
 
         <div
           className="bento-card bento-glass-luminous bento-hero-archive stagger-item"
-          onPointerMove={handlePointerMove}
-          onPointerLeave={handlePointerLeave}
+          onPointerMove={handleSpotlightMove}
+          onPointerLeave={handleSpotlightLeave}
         >
           <div className="bento-proker-header-flex" style={{ marginBottom: '1.25rem' }}>
             <div>
@@ -345,7 +375,7 @@ const LeadershipPage = () => {
             </div>
           </div>
 
-          <div className={`bento-archive-files-row ${gduView !== 'both' ? 'is-single' : ''}`}>
+          <div key={gduView} className={`bento-switch-panel bento-archive-files-row ${gduView !== 'both' ? 'is-single' : ''}`}>
             {visibleGduFiles.map((file) => (
               <div key={file.year} className="bento-file-mini-chip">
                 <div className="bento-file-mini-header">
@@ -398,8 +428,8 @@ const LeadershipPage = () => {
 
         <div
           className="bento-card bento-glass-editorial bento-values-card stagger-item"
-          onPointerMove={handlePointerMove}
-          onPointerLeave={handlePointerLeave}
+          onPointerMove={handleSpotlightMove}
+          onPointerLeave={handleSpotlightLeave}
         >
           <h3 className="bento-card-title">4 Pilar Budaya 2026</h3>
           <p className="bento-card-desc-compact">
@@ -422,9 +452,9 @@ const LeadershipPage = () => {
         </div>
 
         <div className="bento-card bento-glass-editorial bento-cabinet-card stagger-item">
-          <h3 className="bento-card-title">BPH Infokom</h3>
+          <h3 className="bento-card-title">BPH &amp; Kadiv Infokom</h3>
           <p className="bento-card-desc">
-            yang jadi bph 2 tahun kepengurusan sebelum kepengurusan mu.
+            yang jadi bph & kadiv 2 tahun kepengurusan sebelum kepengurusan mu.
           </p>
 
           <div className="bento-table-scroll">
@@ -486,7 +516,7 @@ const LeadershipPage = () => {
             </div>
           </div>
 
-          <div key={activeRoleGroup} className="bento-tupoksi-grid">
+          <div key={activeRoleGroup} className="bento-switch-panel bento-tupoksi-grid">
             {visibleRoles.map((item) => (
               <article
                 key={item.id}
@@ -534,6 +564,7 @@ const LeadershipPage = () => {
             key={div.id}
             style={{ '--div-color': div.color }}
             className="bento-card bento-glass-editorial bento-division-card stagger-item"
+            data-tilt-max="3.5"
             onPointerMove={handlePointerMove}
             onPointerLeave={handlePointerLeave}
           >
@@ -666,11 +697,12 @@ const LeadershipPage = () => {
             </div>
           </div>
 
-          <div key={`${activeYear}-${activeProkerScale}`} className="bento-proker-mosaic">
+          <div key={`${activeYear}-${activeProkerScale}`} className="bento-switch-panel bento-proker-mosaic">
             {visiblePrograms.map((proker, idx) => (
               <div
                 key={`${activeYear}-${proker.name}-${idx}`}
                 className="bento-proker-tile"
+                data-tilt-max="4"
                 onPointerMove={handlePointerMove}
                 onPointerLeave={handlePointerLeave}
               >
@@ -682,6 +714,16 @@ const LeadershipPage = () => {
                 </div>
                 <h4 className="bento-proker-name">{proker.name}</h4>
                 <div className="bento-proker-pj">PJ: {proker.pj}</div>
+                {proker.pjSchedule?.length > 0 && (
+                  <ul className="bento-proker-schedule" aria-label={`Jadwal piket ${proker.name}`}>
+                    {proker.pjSchedule.map((slot) => (
+                      <li key={slot.days} className="bento-proker-schedule-item">
+                        <span className="bento-proker-schedule-day">{slot.days}</span>
+                        <span className="bento-proker-schedule-person">{slot.person}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 <div className="bento-proker-tujuan">
                   <strong>Tujuan:</strong> {proker.tujuan}
                 </div>
@@ -697,7 +739,11 @@ const LeadershipPage = () => {
           <span className="bento-chapter-line" aria-hidden="true" />
         </div>
 
-        <div className="bento-card bento-glass-luminous bento-reading-card stagger-item">
+        <div
+          className="bento-card bento-glass-luminous bento-reading-card stagger-item"
+          onPointerMove={handleSpotlightMove}
+          onPointerLeave={handleSpotlightLeave}
+        >
           <div className="bento-reading-copy">
             <h3 className="bento-card-title">Bahan Bacaan Persiapan</h3>
             <p className="bento-card-desc" style={{ marginBottom: 0 }}>
