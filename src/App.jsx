@@ -1,40 +1,57 @@
-import React, { useEffect, useRef } from 'react'
-import { Routes, Route } from 'react-router-dom'
+import React, { lazy, Suspense, useEffect, useRef } from 'react'
+import { Routes, Route, useLocation } from 'react-router-dom'
 import HomePage from './pages/HomePage'
-import RulesPage from './pages/RulesPage'
-import ModulesPage from './pages/ModulesPage'
-import MasteranPage from './pages/MasteranPage'
-// ponytail: Wakanit inactive, code kept. Re-enable: uncomment import + route.
-// import LeadershipPage from './pages/LeadershipPage'
-import NotFoundPage from './pages/NotFoundPage'
 import ScrollToTop from './components/ScrollToTop'
 import FloatingNav from './components/FloatingNav'
 import BackToTop from './components/BackToTop'
-import { LogoColorProvider } from './context/LogoColorContext'
+import ErrorBoundary from './components/ErrorBoundary'
+import LiquidGlassDefs from './components/LiquidGlassDefs'
+import { LogoColorProvider, useLogoColor } from './context/LogoColorContext'
 import { applyTimeLighting } from './utils/timeLighting'
 import { playBloomChime } from './utils/audio'
 import { triggerHaptic } from './utils/haptics'
-import { useSwipeNavigation } from './utils/useSwipeNavigation'
-import { initGyroscope } from './utils/gyroscope'
+import { initCloudSync, pullFromCloud } from './utils/cloudSync'
+import { routeLoaders } from './utils/routePrefetch'
+import { useSwipeNavigation } from './hooks/useSwipeNavigation'
 import './styles/App.css'
+import './styles/liquidGlass.css'
+
+const RulesPage = lazy(routeLoaders['/rules'])
+const ModulesPage = lazy(routeLoaders['/modules'])
+const MasteranPage = lazy(routeLoaders['/masteran'])
+const LeadershipPage = lazy(routeLoaders['/leader'])
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
+
+const ROUTE_TITLES = {
+  '/': 'LYCORIS',
+  '/rules': 'Rules | LYCORIS',
+  '/modules': 'Modul | LYCORIS',
+  '/masteran': 'Masteran | LYCORIS',
+  '/leader': 'Wakanit | LYCORIS',
+};
+
+const PTR_LOGO_SRC = {
+  white: '/logo/logo-white.svg',
+  red: '/logo/logo-red.svg',
+  purple: '/logo/logo-purple.svg',
+};
 
 // Inner component so useLocation can access the BrowserRouter context from main.jsx
 function AppInner() {
+  const { currentColor } = useLogoColor();
   const audioPulseTimerRef = useRef(null);
   const bloomTimerRef = useRef(null);
+  const auroraRef = useRef(null);
   const cursorHaloRef = useRef(null);
   const ptrIndicatorRef = useRef(null);
 
-  // System 1: PWA Horizontal Edge-Swipe Gesture Navigation
   useSwipeNavigation();
 
-  // System 6: Mobile Gyroscope 3D Liquid Glare
+  const { pathname } = useLocation();
   useEffect(() => {
-    const cleanupGyro = initGyroscope();
-    return cleanupGyro;
-  }, []);
+    document.title = ROUTE_TITLES[pathname] || '404 | LYCORIS';
+  }, [pathname]);
 
-  // Next-Level Global Motion: Ambient Fluid Aurora + Desktop Velocity Cursor Halo + Tap Shockwaves
   useEffect(() => {
     if (
       typeof window === 'undefined' ||
@@ -45,6 +62,7 @@ function AppInner() {
 
     const isFinePointer =
       window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (!isFinePointer) return;
 
     let targetX = window.innerWidth * 0.5;
     let targetY = window.innerHeight * 0.35;
@@ -58,10 +76,17 @@ function AppInner() {
       currX += dx * 0.24;
       currY += dy * 0.24;
 
-      if (isFinePointer && cursorHaloRef.current) {
+      if (cursorHaloRef.current) {
         const speed = Math.min(Math.hypot(dx, dy) * 0.014, 0.32);
         const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
         cursorHaloRef.current.style.transform = `translate3d(${currX.toFixed(1)}px, ${currY.toFixed(1)}px, 0) translate(-50%, -50%) rotate(${angle.toFixed(1)}deg) scale(${(1 + speed).toFixed(2)}, ${(1 - speed * 0.45).toFixed(2)})`;
+      }
+
+      if (auroraRef.current) {
+        const pctX = ((currX / Math.max(window.innerWidth, 1)) * 100).toFixed(1);
+        const pctY = ((currY / Math.max(window.innerHeight, 1)) * 100).toFixed(1);
+        auroraRef.current.style.setProperty('--aura-x', `${pctX}%`);
+        auroraRef.current.style.setProperty('--aura-y', `${pctY}%`);
       }
 
       if (Math.abs(dx) > 0.2 || Math.abs(dy) > 0.2) {
@@ -74,24 +99,20 @@ function AppInner() {
     const handleGlobalPointerMove = (e) => {
       targetX = e.clientX;
       targetY = e.clientY;
-      const pctX = ((e.clientX / Math.max(window.innerWidth, 1)) * 100).toFixed(1);
-      const pctY = ((e.clientY / Math.max(window.innerHeight, 1)) * 100).toFixed(1);
-      document.documentElement.style.setProperty('--aura-x', `${pctX}%`);
-      document.documentElement.style.setProperty('--aura-y', `${pctY}%`);
 
-      if (isFinePointer && cursorHaloRef.current) {
+      if (cursorHaloRef.current) {
         const interactive = e.target?.closest?.(
-          'a, button, [role="button"], input, .rule-card, .module-card, .bento-box, .bento-card'
+          'a, button, [role="button"], input, .rule-card, .bento-card, .bento-proker-tile, .milestone-row, .vault-subject-row, .vault-folder-btn, .chapter-dock-btn'
         );
         cursorHaloRef.current.classList.toggle('is-interactive', Boolean(interactive));
-        if (!rafId) {
-          rafId = window.requestAnimationFrame(animateCursorAndAurora);
-        }
+      }
+
+      if (!rafId && (cursorHaloRef.current || auroraRef.current)) {
+        rafId = window.requestAnimationFrame(animateCursorAndAurora);
       }
     };
 
     const handleGlobalPointerDown = (e) => {
-      // Recommendation 4: Localized Pointer Tap/Click Shockwave Ripple
       const ripple = document.createElement('div');
       ripple.className = 'tap-shockwave-ripple';
       ripple.style.left = `${e.clientX}px`;
@@ -109,7 +130,6 @@ function AppInner() {
     };
   }, []);
 
-  // Recommendation 13: Mobile PWA Elastic Pull-to-Refresh with Flower Bloom
   useEffect(() => {
     if (typeof window === 'undefined') return;
     let startY = 0;
@@ -149,6 +169,7 @@ function AppInner() {
       if (pullDist >= 52) {
         triggerHaptic([14, 30, 18]);
         playBloomChime();
+        pullFromCloud({ force: true });
         indicator.classList.add('is-blooming');
         if (bloomResetTimer) clearTimeout(bloomResetTimer);
         bloomResetTimer = setTimeout(() => {
@@ -173,11 +194,11 @@ function AppInner() {
     };
   }, []);
 
-  // System 8: Velocity-Aware Scroll Inertia Tilt
   useEffect(() => {
     if (
       typeof window === 'undefined' ||
-      (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+      (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ||
+      !(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches)
     ) {
       return;
     }
@@ -192,7 +213,7 @@ function AppInner() {
       const now = performance.now();
       const currentY = window.scrollY;
       const dt = Math.max(now - lastTime, 16);
-      const velocity = (currentY - lastY) / dt; // px per ms
+      const velocity = (currentY - lastY) / dt;
       const tilt = Math.max(-2.5, Math.min(2.5, velocity * 1.15));
 
       document.documentElement.style.setProperty('--scroll-inertia', `${tilt.toFixed(2)}deg`);
@@ -222,7 +243,6 @@ function AppInner() {
     };
   }, []);
 
-  // System 10: Audio-Visual Coupled Synesthesia
   useEffect(() => {
     const handleAudioPulse = () => {
       document.body.classList.add('audio-pulse-active');
@@ -239,14 +259,14 @@ function AppInner() {
     };
   }, []);
 
-  // Concept D: Time-of-Day Adaptive Lighting
   useEffect(() => {
     applyTimeLighting();
     const timer = setInterval(applyTimeLighting, 10 * 60 * 1000);
     return () => clearInterval(timer);
   }, []);
 
-  // Concept 6: The Lycoris Bloom Engine & Kinetic Resonance
+  useEffect(() => initCloudSync(), []);
+
   useEffect(() => {
     const handleBloom = (e) => {
       const x = e.detail?.x ?? (window.innerWidth / 2);
@@ -255,7 +275,7 @@ function AppInner() {
       playBloomChime();
       triggerHaptic([20, 50, 20]);
 
-      // Spawn native DOM shockwave ring (zero React state remount overhead)
+      // Append directly to body to avoid React remounts during shockwave.
       const ring = document.createElement('div');
       ring.className = 'bloom-shockwave-ring';
       ring.style.left = `${x}px`;
@@ -263,7 +283,6 @@ function AppInner() {
       document.body.appendChild(ring);
       setTimeout(() => ring.remove(), 900);
 
-      // Kinetic Typography Resonance Flare - using body class
       document.body.classList.add('bloom-active');
       if (bloomTimerRef.current) clearTimeout(bloomTimerRef.current);
       bloomTimerRef.current = setTimeout(() => {
@@ -280,36 +299,39 @@ function AppInner() {
 
   return (
     <div className="app-container">
-      {/* Recommendation 1: Interactive Ambient Fluid Aurora Mesh */}
-      <div className="ambient-aurora-mesh" aria-hidden="true" />
-
-      {/* Recommendation 5: Desktop Velocity-Aware Magnetic Fluid Cursor Halo */}
+      <div ref={auroraRef} className="ambient-aurora-mesh" aria-hidden="true" />
       <div ref={cursorHaloRef} className="cursor-fluid-halo" aria-hidden="true" />
-
-      {/* Recommendation 13: Mobile PWA Elastic Pull-to-Refresh Bloom Indicator */}
       <div ref={ptrIndicatorRef} className="ptr-bloom-indicator" aria-hidden="true">
-        <span className="ptr-flower-glyph">✿</span>
+        <img
+          className="ptr-flower-glyph"
+          src={PTR_LOGO_SRC[currentColor] || PTR_LOGO_SRC.white}
+          alt=""
+          width={26}
+          height={26}
+          decoding="async"
+          draggable={false}
+        />
       </div>
-
-      {/* Cinematic Film Grain Overlay (Bento 2.0) */}
       <div className="film-grain" aria-hidden="true" />
 
-      {/* Global elements: not re-animated on every route change */}
+      <LiquidGlassDefs />
       <ScrollToTop />
       <FloatingNav />
       <BackToTop />
 
-      {/* CSS-only enter animation — no forced remount on pathname change */}
-      <div className="page-route-transition">
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/rules" element={<RulesPage />} />
-          <Route path="/modules" element={<ModulesPage />} />
-          <Route path="/masteran" element={<MasteranPage />} />
-          {/* <Route path="/leader" element={<LeadershipPage />} /> */}
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
-      </div>
+      {/* CSS-only enter animation; avoids forced remount on pathname change */}
+      <main className="page-route-transition">
+        <Suspense fallback={<div style={{ minHeight: '100vh', background: '#030811' }} />}>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/rules" element={<RulesPage />} />
+            <Route path="/modules" element={<ModulesPage />} />
+            <Route path="/masteran" element={<MasteranPage />} />
+            <Route path="/leader" element={<LeadershipPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </Suspense>
+      </main>
     </div>
   )
 }
@@ -317,7 +339,9 @@ function AppInner() {
 function App() {
   return (
     <LogoColorProvider>
-      <AppInner />
+      <ErrorBoundary>
+        <AppInner />
+      </ErrorBoundary>
     </LogoColorProvider>
   )
 }

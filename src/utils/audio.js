@@ -1,10 +1,3 @@
-/**
- * audio.js — LYCORIS Synthetic Web Audio Micro-Feedback
- *
- * Generates delicate, low-frequency mechanical and harmonic ticks
- * using the browser's native AudioContext Web API (0 KB file overhead).
- */
-
 const STORAGE_KEY_SOUND = 'lycoris_sound_enabled';
 
 let audioCtx = null;
@@ -47,9 +40,6 @@ const emitAudioPulse = (type = 'tick') => {
   } catch {}
 };
 
-/**
- * Play a crisp, soft mechanical click (e.g. logo theme cycle, tab switch, filter)
- */
 export const playTick = () => {
   if (!isSoundEnabled()) return;
   emitAudioPulse('tick');
@@ -61,7 +51,6 @@ export const playTick = () => {
     const gain = ctx.createGain();
 
     osc.type = 'sine';
-    // Rapid pitch drop for a subtle wooden mechanical tactile feel
     osc.frequency.setValueAtTime(680, ctx.currentTime);
     osc.frequency.exponentialRampToValueAtTime(160, ctx.currentTime + 0.04);
 
@@ -76,9 +65,6 @@ export const playTick = () => {
   } catch {}
 };
 
-/**
- * Play a soft harmonic pop / success chime (e.g. module completion, copy link)
- */
 export const playSuccessPop = () => {
   if (!isSoundEnabled()) return;
   emitAudioPulse('pop');
@@ -93,7 +79,6 @@ export const playSuccessPop = () => {
     osc1.type = 'sine';
     osc2.type = 'triangle';
 
-    // Harmonic dual frequency: gentle rising bell-like pop
     osc1.frequency.setValueAtTime(520, ctx.currentTime);
     osc1.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.07);
 
@@ -114,10 +99,6 @@ export const playSuccessPop = () => {
   } catch {}
 };
 
-/**
- * Play a crystalline bloom harmonic chime on flower touch / milestone
- * Uses 3 soft ascending sinusoidal bell tones (D5, A5, D6)
- */
 export const playBloomChime = () => {
   if (!isSoundEnabled()) return;
   emitAudioPulse('bloom');
@@ -125,7 +106,6 @@ export const playBloomChime = () => {
     const ctx = getAudioContext();
     if (!ctx) return;
 
-    // Harmonic bell sequence: 3 delicate tones [587Hz (D5), 880Hz (A5), 1174Hz (D6)]
     const freqs = [587.33, 880, 1174.66];
     freqs.forEach((f, i) => {
       const osc = ctx.createOscillator();

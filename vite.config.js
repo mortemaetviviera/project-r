@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-// Automatic HMR port resolver for HTTPS Cloudflare tunnels & reverse proxies
+// Resolves HMR port for HTTPS Cloudflare tunnels and reverse proxies.
 function cloudflareTunnelHmr() {
   return {
     name: 'cloudflare-tunnel-hmr',
@@ -17,17 +17,16 @@ function cloudflareTunnelHmr() {
   };
 }
 
-// https://vite.dev/config/
 export default defineConfig(() => {
   const isTunnel = process.env.TUNNEL === 'true' || process.env.CLOUDFLARE_TUNNEL === 'true';
 
   return {
     plugins: [react(), cloudflareTunnelHmr()],
     server: {
-      host: true, // Listen on 0.0.0.0 & :: (IPv4 and IPv6)
+      host: true,
       port: 5173,
       strictPort: true,
-      allowedHosts: true, // Allow *.trycloudflare.com and any custom tunnel domain
+      allowedHosts: isTunnel ? true : undefined, // Allow *.trycloudflare.com only when tunnel mode is active
       ...(isTunnel ? {
         hmr: {
           clientPort: 443
@@ -44,9 +43,15 @@ export default defineConfig(() => {
       rollupOptions: {
         output: {
           manualChunks: (id) => {
-            if (id.includes('node_modules/react') && !id.includes('node_modules/react-dom')) return 'vendor-react';
-            if (id.includes('node_modules/react-dom')) return 'vendor-react';
-            if (id.includes('node_modules/react-router-dom')) return 'vendor-router';
+            const normalized = id.replace(/\\/g, '/');
+            if (normalized.includes('/node_modules/react-router')) return 'vendor-router';
+            if (
+              normalized.includes('/node_modules/react-dom/') ||
+              normalized.includes('/node_modules/react/') ||
+              normalized.includes('/node_modules/scheduler/')
+            ) {
+              return 'vendor-react';
+            }
           }
         }
       }

@@ -1,36 +1,59 @@
-import React, { useState } from 'react';
-import { useViewTransitionNavigate } from '../utils/viewTransitionNavigate';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { useGoBack } from '../hooks/useGoBack';
 import LogoIcon from '../components/LogoIcon';
 import { triggerHaptic } from '../utils/haptics';
-import { playTick } from '../utils/audio';
+import { playTick, playSuccessPop } from '../utils/audio';
+import { copyToClipboard } from '../utils/clipboard';
 import {
   handlePointerMove,
   handlePointerLeave,
   handleMagneticMove,
   handleMagneticLeave,
 } from '../utils/pointerMove';
-import { useStaggerReveal } from '../utils/useStaggerReveal';
-import { useTextDecrypt, useCountUp } from '../utils/motionEffects';
+import { useStaggerReveal } from '../hooks/useStaggerReveal';
+import { DecryptText } from '../components/MotionText';
 import {
   GDU_DRIVE_URL,
+  READING_DRIVE_URL,
   gduArchiveFiles,
   cabinetComparison,
   valuesCulture2026,
+  tupoksiGroups,
+  roleTupoksi,
   divisionsOverview,
   workPrograms2026,
-  workPrograms2025,
-  workflowPipeline,
-  leadershipPillars
+  workPrograms2025
 } from '../data/leadershipData';
 import '../styles/LeadershipPage.css';
 
-/* Minimalist Monochrome B&W SVG Icons */
+const WAKANIT_KICKER = 'si penerus yang buat gebrakan sendiri nieh';
+
+const CHAPTERS = [
+  { id: 'chap-gdu', num: '01', label: 'GDU & Budaya' },
+  { id: 'chap-tupoksi', num: '02', label: 'Tupoksi' },
+  { id: 'chap-divisi', num: '03', label: 'Divisi' },
+  { id: 'chap-proker', num: '04', label: 'Proker' },
+  { id: 'chap-bacaan', num: '05', label: 'Bacaan' },
+];
+
+const PROKER_SCALE_FILTERS = [
+  { id: 'ALL', label: 'Semua' },
+  { id: 'BESAR', label: 'Besar' },
+  { id: 'SEDANG', label: 'Sedang' },
+  { id: 'KECIL', label: 'Kecil' },
+];
+
+function parseRupiah(budgetStr) {
+  if (typeof budgetStr !== 'string') return 0;
+  const digits = budgetStr.replace(/[^\d]/g, '');
+  return digits ? Number(digits) : 0;
+}
+
+function formatRupiah(amount) {
+  return `Rp ${amount.toLocaleString('id-ID')}`;
+}
+
 const Icons = {
-  Shield: ({ size = 18 }) => (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-    </svg>
-  ),
   Folder: ({ size = 18 }) => (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
@@ -43,16 +66,15 @@ const Icons = {
       <line x1="10" y1="14" x2="21" y2="3" />
     </svg>
   ),
+  Copy: ({ size = 14 }) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+    </svg>
+  ),
   Sparkle: ({ size = 18 }) => (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
-    </svg>
-  ),
-  Compare: ({ size = 18 }) => (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <line x1="18" y1="20" x2="18" y2="10" />
-      <line x1="12" y1="20" x2="12" y2="4" />
-      <line x1="6" y1="20" x2="6" y2="14" />
     </svg>
   ),
   Check: ({ size = 14 }) => (
@@ -72,19 +94,6 @@ const Icons = {
       <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
     </svg>
   ),
-  Target: ({ size = 18 }) => (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="12" cy="12" r="10" />
-      <circle cx="12" cy="12" r="6" />
-      <circle cx="12" cy="12" r="2" />
-    </svg>
-  ),
-  Clock: ({ size = 18 }) => (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="12" cy="12" r="10" />
-      <polyline points="12 6 12 12 16 14" />
-    </svg>
-  ),
   FileText: ({ size = 18 }) => (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
@@ -93,34 +102,153 @@ const Icons = {
       <line x1="16" y1="17" x2="8" y2="17" />
       <polyline points="10 9 9 9 8 9" />
     </svg>
-  )
+  ),
 };
 
 const LeadershipPage = () => {
-  const navigate = useViewTransitionNavigate();
-  const goBack = () => {
-    playTick();
-    triggerHaptic(12);
-    navigate(-1);
-  };
+  const goBack = useGoBack();
+  const [activeChapter, setActiveChapter] = useState('chap-gdu');
+  const [gduView, setGduView] = useState('both');
+  const [activeRoleGroup, setActiveRoleGroup] = useState('all');
   const [activeYear, setActiveYear] = useState('2026');
-  const [hoveredDivision, setHoveredDivision] = useState(null);
-  const staggerContainerRef = useStaggerReveal([activeYear]);
-  const pageTitleText = useTextDecrypt('DEMM JADI WAKANIT');
+  const [activeProkerScale, setActiveProkerScale] = useState('ALL');
+  const [copiedKey, setCopiedKey] = useState(null);
+  const copyTimeoutRef = useRef(null);
+
+  const staggerContainerRef = useStaggerReveal([activeRoleGroup]);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimeoutRef.current) clearTimeout(copyTimeoutRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    let rafId = null;
+
+    const updateActiveChapter = () => {
+      rafId = null;
+      const doc = document.documentElement;
+      const nearBottom = window.innerHeight + window.scrollY >= doc.scrollHeight - 48;
+      if (nearBottom) {
+        setActiveChapter('chap-bacaan');
+        return;
+      }
+
+      const threshold = 190;
+      let current = CHAPTERS[0].id;
+      for (const chap of CHAPTERS) {
+        const el = document.getElementById(chap.id);
+        if (!el) continue;
+        if (el.getBoundingClientRect().top <= threshold) {
+          current = chap.id;
+        }
+      }
+      setActiveChapter(current);
+    };
+
+    const handleScroll = () => {
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(updateActiveChapter);
+      }
+    };
+
+    updateActiveChapter();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
+
+  const scrollToChapter = (id) => {
+    playTick();
+    triggerHaptic(10);
+    setActiveChapter(id);
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const handleCopyText = async (key, text) => {
+    if (!text) return;
+    try {
+      if (!(await copyToClipboard(text))) return;
+      playSuccessPop();
+      triggerHaptic(12);
+      setCopiedKey(key);
+      if (copyTimeoutRef.current) clearTimeout(copyTimeoutRef.current);
+      copyTimeoutRef.current = setTimeout(() => setCopiedKey(null), 2000);
+    } catch {
+    }
+  };
+
+  const handleCopyRoleTupoksi = (item) => {
+    const formatted = `Tupoksi ${item.role} (INFOKOM HIMASKOM):\n${item.tasks.map((t) => `- ${t}`).join('\n')}`;
+    handleCopyText(`role-${item.id}`, formatted);
+  };
+
+  const visibleGduFiles = useMemo(
+    () => (gduView === 'both' ? gduArchiveFiles : gduArchiveFiles.filter((f) => f.year === gduView)),
+    [gduView]
+  );
+
+  const visibleRoles = useMemo(
+    () => (activeRoleGroup === 'all' ? roleTupoksi : roleTupoksi.filter((r) => r.group === activeRoleGroup)),
+    [activeRoleGroup]
+  );
 
   const activePrograms = activeYear === '2026' ? workPrograms2026 : workPrograms2025;
-  const animatedProkerCount = useCountUp(activePrograms.length);
+
+  const prokerSummary = useMemo(() => {
+    let totalBudget = 0;
+    let besarCount = 0;
+    let sedangCount = 0;
+    let kecilCount = 0;
+
+    activePrograms.forEach((p) => {
+      totalBudget += parseRupiah(p.budget);
+      if (p.scale === 'BESAR') besarCount += 1;
+      else if (p.scale === 'SEDANG') sedangCount += 1;
+      else kecilCount += 1;
+    });
+
+    return { totalBudget, besarCount, sedangCount, kecilCount };
+  }, [activePrograms]);
+
+  const visiblePrograms = useMemo(
+    () => (activeProkerScale === 'ALL' ? activePrograms : activePrograms.filter((p) => p.scale === activeProkerScale)),
+    [activePrograms, activeProkerScale]
+  );
+
+  const gduTabs = [
+    { id: 'both', label: 'Bandingkan' },
+    { id: '2026', label: '2026' },
+    { id: '2025', label: '2025' },
+  ];
 
   return (
     <div ref={staggerContainerRef} className="leadership-page animate-fade-in">
-      <img
-        className="leadership-bg"
-        src="/gambar-1.jpeg"
-        alt="Mountain background"
-      />
-      <div className="leadership-backdrop" />
+      <div className="scroll-progress-bar" aria-hidden="true" />
+      <div className="living-canvas-backdrop living-canvas--leader" aria-hidden="true">
+        <picture className="living-canvas-picture">
+          <source media="(max-width: 900px)" srcSet="/images/leader-mobile.webp" type="image/webp" />
+          <source media="(max-width: 900px)" srcSet="/images/leader-mobile.jpeg" />
+          <source srcSet="/images/leader-desktop.webp" type="image/webp" />
+          <img
+            className="living-canvas-photo"
+            src="/images/leader-desktop.jpeg"
+            alt=""
+            fetchPriority="high"
+            decoding="async"
+          />
+        </picture>
+        <div className="living-canvas-scrim" />
+        <div className="living-canvas-scroll-veil" />
+        <div className="living-canvas-glow" />
+        <div className="living-canvas-grid" />
+      </div>
 
-      {/* Navigation Header */}
       <div className="header-nav header-nav--split">
         <button
           type="button"
@@ -134,34 +262,91 @@ const LeadershipPage = () => {
         <LogoIcon size={36} staticColor={false} />
       </div>
 
-      {/* Main Header */}
-      <header className="leadership-header">
-        <h1 className="leadership-title">{pageTitleText}</h1>
-        <p className="leadership-subtitle">
-          Kalo kamu liat pages inih artinya... yeayyy congratzz luvvv. aku buat page ini buat ngebantu kamu nyusun gdu, nyari insight or others. tapi bukan berarti kamu gaa boleh nanya tentang infokom ke aku. in case aku lagi gaa bisa kamu buka inih dulu yaa tar baru tanya aku dulu gituh ehehe. keknya semua info dah ku masukin tapi in case ada yang terlewat tanya aku yaa. mmangad and gudluk ngejabat luvvv
-        </p>
+      <header
+        className="page-intro-header leadership-header wakanit-cover"
+        onPointerMove={handlePointerMove}
+        onPointerLeave={handlePointerLeave}
+      >
+        <div className="wakanit-motes" aria-hidden="true">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <span key={i} className={`wakanit-mote wakanit-mote-${i + 1}`} />
+          ))}
+        </div>
+        <p className="wakanit-kicker">{WAKANIT_KICKER}</p>
+        <h1 className="leadership-title wakanit-title text-aurora-kinetic"><DecryptText text="DEMM JADI WAKANIT" /></h1>
+        <div className="wakanit-emblem">
+          <div className="wakanit-emblem-core">
+            <svg className="wakanit-ring" viewBox="0 0 160 160" aria-hidden="true">
+              <circle className="wakanit-ring-track" cx="80" cy="80" r="70" />
+              <circle className="wakanit-ring-pulse" cx="80" cy="80" r="70" />
+            </svg>
+            <LogoIcon size={52} staticColor={false} />
+          </div>
+        </div>
+        <div className="page-intro-note wakanit-note">
+          <p>
+            Kalo kamu liat pages inih artinya... yeayyy congratzz luvvv. aku buat page ini buat ngebantu kamu nyusun gdu, nyari insight or others. keknya semua info dah ku masukin deh. pengen dah ngobrolin inih ama kamu biar visi misi kamu yang pernah kita obrolin waktu kamu pk terjadi semua. mmangad and gudluk ngejabat luvvv
+          </p>
+        </div>
       </header>
 
-      {/* Creative Bento Grid Architecture */}
+      <nav className="leader-chapter-dock" aria-label="Navigasi bab halaman Wakanit">
+        {CHAPTERS.map((chap) => (
+          <button
+            key={chap.id}
+            type="button"
+            className={`chapter-dock-btn ${activeChapter === chap.id ? 'is-active' : ''}`}
+            aria-current={activeChapter === chap.id ? 'location' : undefined}
+            onClick={() => scrollToChapter(chap.id)}
+          >
+            <span className="chapter-dock-num">{chap.num}</span>
+            <span>{chap.label}</span>
+          </button>
+        ))}
+      </nav>
+
       <div className="creative-bento-layout">
 
-        {/* Bento 1: Hero GDU Archive Card (Span 2) */}
+        <div id="chap-gdu" className="bento-chapter-header">
+          <span className="bento-chapter-num">01</span>
+          <span className="bento-chapter-kicker">GRAND DESIGN &amp; BUDAYA</span>
+          <span className="bento-chapter-line" aria-hidden="true" />
+        </div>
+
         <div
-          className="bento-card bento-hero-archive stagger-item"
+          className="bento-card bento-glass-luminous bento-hero-archive stagger-item"
           onPointerMove={handlePointerMove}
           onPointerLeave={handlePointerLeave}
         >
-          <div className="bento-card-meta">
-            <span className="bento-badge-outline">DRIVE HIMASKOM</span>
+          <div className="bento-proker-header-flex" style={{ marginBottom: '1.25rem' }}>
+            <div>
+              <h2 className="bento-card-title">Grand Design Unit Infokom</h2>
+              <p className="bento-card-desc" style={{ marginBottom: 0 }}>
+                2 gdu dari 2 kepengurusan perhaps ngebantu kamu ngembagin gdu kamu nanti nieh.
+              </p>
+            </div>
+            <div className="bento-year-toggle" role="tablist" aria-label="Mode tampilan arsip GDU">
+              {gduTabs.map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={gduView === tab.id}
+                  className={`bento-year-btn ${gduView === tab.id ? 'active' : ''}`}
+                  onClick={() => {
+                    playTick();
+                    triggerHaptic(10);
+                    setGduView(tab.id);
+                  }}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
           </div>
 
-          <h2 className="bento-card-title">Grand Design Unit (GDU) Infokom</h2>
-          <p className="bento-card-desc">
-            Akses langsung blueprint resmi 2 generasi kepengurusan: dokumen evaluasi Kabinet Sinergi Pradipa 2025 dan fondasi operasional Kabinet Eskalasi Karya 2026.
-          </p>
-
-          <div className="bento-archive-files-row">
-            {gduArchiveFiles.map((file) => (
+          <div className={`bento-archive-files-row ${gduView !== 'both' ? 'is-single' : ''}`}>
+            {visibleGduFiles.map((file) => (
               <div key={file.year} className="bento-file-mini-chip">
                 <div className="bento-file-mini-header">
                   <Icons.FileText size={16} />
@@ -169,26 +354,24 @@ const LeadershipPage = () => {
                   <span className="bento-file-badge">{file.badge}</span>
                 </div>
                 <div className="bento-file-kabinet">{file.kabinet}</div>
-                <div className="bento-file-pimpinan">
-                  <strong>Pimpinan:</strong> {file.leaders}
-                </div>
                 <div className="bento-file-focus">
                   <strong>Fokus:</strong> {file.focus}
                 </div>
-                {file.highlights && (
-                  <ul className="bento-file-points">
-                    {file.highlights.map((pt, i) => (
-                      <li key={i}>
-                        <span className="bento-point-label">{pt.label}:</span> {pt.val}
-                      </li>
-                    ))}
-                  </ul>
-                )}
+                {[['kelebihan', 'Kelebihan'], ['kekurangan', 'Kekurangan']].map(([key, label]) => (
+                  <div key={key} className={`bento-file-${key}`}>
+                    <div className="bento-file-points-label">{label}</div>
+                    <ul className="bento-file-points">
+                      {file[key].map((pt, i) => (
+                        <li key={i}>{pt}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
               </div>
             ))}
           </div>
 
-          <div className="bento-card-action">
+          <div className="bento-card-action bento-card-action--row">
             <a
               href={GDU_DRIVE_URL}
               target="_blank"
@@ -199,21 +382,28 @@ const LeadershipPage = () => {
               onClick={() => triggerHaptic(15)}
             >
               <Icons.Folder size={18} />
-              <span>Buka Folder Google Drive GDU</span>
+              <span>Cek sini yee</span>
               <Icons.ExternalLink size={14} />
             </a>
+            <button
+              type="button"
+              className={`bento-secondary-btn ${copiedKey === 'gdu-drive' ? 'is-copied' : ''}`}
+              onClick={() => handleCopyText('gdu-drive', GDU_DRIVE_URL)}
+            >
+              {copiedKey === 'gdu-drive' ? <Icons.Check size={14} /> : <Icons.Copy size={14} />}
+              <span>{copiedKey === 'gdu-drive' ? 'Link Disalin' : 'Salin Link Drive'}</span>
+            </button>
           </div>
         </div>
 
-        {/* Bento 2: 4 Values & Culture (Span 1) */}
         <div
-          className="bento-card bento-values-card stagger-item"
+          className="bento-card bento-glass-editorial bento-values-card stagger-item"
           onPointerMove={handlePointerMove}
           onPointerLeave={handlePointerLeave}
         >
           <h3 className="bento-card-title">4 Pilar Budaya 2026</h3>
           <p className="bento-card-desc-compact">
-            Prinsip kerja tim Divisi Media, Informasi, dan Humas.
+            ini dari gdu inpokom 2026. tahun 2025 kepengurusan ku gaa ada karena gaa perlu dari petinggi sebelumnya dan yang bikin gdu pas kabinet sidipa ntu cuma 1 orang (u know him too well lahh yaa)
           </p>
 
           <div className="bento-values-matrix">
@@ -231,18 +421,10 @@ const LeadershipPage = () => {
           </div>
         </div>
 
-        {/* Bento 3: Cabinet Evolution Table (Span 3) */}
-        <div
-          className="bento-card bento-cabinet-card stagger-item"
-          onPointerMove={handlePointerMove}
-          onPointerLeave={handlePointerLeave}
-        >
-          <div className="bento-card-meta">
-            <span className="bento-badge-outline">2 GENERASI</span>
-          </div>
-          <h3 className="bento-card-title">Evolusi Kepengurusan Unit Infokom</h3>
+        <div className="bento-card bento-glass-editorial bento-cabinet-card stagger-item">
+          <h3 className="bento-card-title">BPH Infokom</h3>
           <p className="bento-card-desc">
-            Komparasi struktur pimpinan dari Kabinet Sinergi Pradipa (2025) ke Kabinet Eskalasi Karya (2026).
+            yang jadi bph 2 tahun kepengurusan sebelum kepengurusan mu.
           </p>
 
           <div className="bento-table-scroll">
@@ -257,9 +439,9 @@ const LeadershipPage = () => {
               <tbody>
                 {cabinetComparison.map((row, idx) => (
                   <tr key={idx}>
-                    <td className="td-role">{row.role}</td>
-                    <td className="td-past">{row.y2025}</td>
-                    <td className="td-current">{row.y2026}</td>
+                    <td className="td-role" data-label="Posisi / Amanah">{row.role}</td>
+                    <td className="td-past" data-label="2025 · Sinergi Pradipa">{row.y2025}</td>
+                    <td className="td-current" data-label="2026 · Eskalasi Karya">{row.y2026}</td>
                   </tr>
                 ))}
               </tbody>
@@ -267,23 +449,95 @@ const LeadershipPage = () => {
           </div>
         </div>
 
-        {/* Full Row Header: 3 Divisi */}
-        <div className="bento-full-row-header">
-          <h2 className="bento-row-title">Peta Tanggung Jawab & Titik Rawan</h2>
+        <div id="chap-tupoksi" className="bento-chapter-header">
+          <span className="bento-chapter-num">02</span>
+          <span className="bento-chapter-kicker">TATA KELOLA &amp; TUPOKSI</span>
+          <span className="bento-chapter-line" aria-hidden="true" />
         </div>
 
-        {/* Bento 4: 3 Divisions Grid (Span 1 Each) */}
+        <div className="bento-card bento-glass-smoked bento-tupoksi-card stagger-item">
+          <div className="bento-proker-header-flex">
+            <div>
+              <h3 className="bento-card-title">Tupoksi Jabatan INFOKOM</h3>
+              <p className="bento-card-desc" style={{ marginBottom: 0 }}>
+                Rincian tugas pokok dan fungsi tiap jabatan di unit INFOKOM HIMASKOM.
+              </p>
+            </div>
+
+            <div className="bento-year-toggle bento-tupoksi-filter" role="tablist" aria-label="Filter kelompok jabatan">
+              {tupoksiGroups.map((group) => (
+                <button
+                  key={group.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeRoleGroup === group.id}
+                  onPointerMove={handleMagneticMove}
+                  onPointerLeave={handleMagneticLeave}
+                  className={`bento-year-btn magnetic-btn ${activeRoleGroup === group.id ? 'active' : ''}`}
+                  onClick={() => {
+                    playTick();
+                    triggerHaptic(10);
+                    setActiveRoleGroup(group.id);
+                  }}
+                >
+                  {group.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div key={activeRoleGroup} className="bento-tupoksi-grid">
+            {visibleRoles.map((item) => (
+              <article
+                key={item.id}
+                className={`bento-tupoksi-tile ${item.highlight ? 'is-highlighted' : ''}`}
+              >
+                <div className="bento-tupoksi-tile-header">
+                  <div className="bento-tupoksi-title-group">
+                    <h4 className="bento-tupoksi-role">{item.role}</h4>
+                    {item.highlight && <span className="bento-role-focus-tag">penerus ku nieh</span>}
+                  </div>
+                  <button
+                    type="button"
+                    className={`bento-copy-role-btn ${copiedKey === `role-${item.id}` ? 'is-copied' : ''}`}
+                    onClick={() => handleCopyRoleTupoksi(item)}
+                    aria-label={`Salin tupoksi ${item.role}`}
+                  >
+                    {copiedKey === `role-${item.id}` ? <Icons.Check size={12} /> : <Icons.Copy size={12} />}
+                    <span>{copiedKey === `role-${item.id}` ? 'Disalin' : 'Salin'}</span>
+                  </button>
+                </div>
+                <ul className="bento-bullet-list bento-tupoksi-list">
+                  {item.tasks.map((task, idx) => (
+                    <li key={idx}>
+                      <Icons.Check size={14} />
+                      <span>{task}</span>
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+          </div>
+        </div>
+
+        <div id="chap-divisi" className="bento-chapter-header bento-full-row-header">
+          <div className="bento-chapter-row">
+            <span className="bento-chapter-num">03</span>
+            <span className="bento-chapter-kicker">DIVISI &amp; TANTANGAN</span>
+            <span className="bento-chapter-line" aria-hidden="true" />
+          </div>
+          <h2 className="bento-row-title">Responsibility &amp; Problems</h2>
+        </div>
+
         {divisionsOverview.map((div) => (
           <div
             key={div.id}
-            className="bento-card bento-division-card stagger-item"
-            onPointerEnter={() => setHoveredDivision(div.id)}
+            style={{ '--div-color': div.color }}
+            className="bento-card bento-glass-editorial bento-division-card stagger-item"
             onPointerMove={handlePointerMove}
-            onPointerLeave={(e) => {
-              setHoveredDivision(null);
-              handlePointerLeave(e);
-            }}
+            onPointerLeave={handlePointerLeave}
           >
+            <span className="bento-division-accent" aria-hidden="true" />
             <div className="bento-division-header">
               <div className="bento-division-icon">
                 <Icons.Layers size={22} />
@@ -309,91 +563,32 @@ const LeadershipPage = () => {
             <div className="bento-bottleneck-box">
               <div className="bento-bottleneck-title">
                 <Icons.Zap size={13} />
-                <span>Titik Rawan / Kendala</span>
+                <span>Problems</span>
               </div>
               <p className="bento-bottleneck-desc">{div.bottlenecks}</p>
             </div>
           </div>
         ))}
 
-        {/* Full Row Header: Workflow */}
-        <div className="bento-full-row-header">
-          <span className="bento-pill-tag">
-            <Icons.Clock size={12} /> ALUR KERJA HARIAN
-          </span>
-          <h2 className="bento-row-title">Estafet Kerja: Informasi ➔ Media ➔ Humas</h2>
-        </div>
-
-        {/* Bento 5: Operational Pipeline (Span 3) */}
-        <div
-          className="bento-card bento-pipeline-card stagger-item"
-          onPointerMove={handlePointerMove}
-          onPointerLeave={handlePointerLeave}
-        >
-          <div className="bento-card-meta">
-            <span className="bento-pill-tag">
-              <Icons.Clock size={12} /> 4 TAHAP PIPELINE
-            </span>
-            <span className="bento-badge-outline">STANDAR OPERASIONAL</span>
+        <div id="chap-proker" className="bento-chapter-header bento-full-row-header">
+          <div className="bento-chapter-row">
+            <span className="bento-chapter-num">04</span>
+            <span className="bento-chapter-kicker">PROGRAM KERJA</span>
+            <span className="bento-chapter-line" aria-hidden="true" />
           </div>
-          <h3 className="bento-card-title">Alur Publikasi Cepat & Terkoordinasi</h3>
-          <p className="bento-card-desc">
-            Satu alur komando tanpa bolak-balik: dari tangkap bahan, visualisasi, rilis, hingga monitoring respon.
-          </p>
-
-          <div className="bento-pipeline-timeline">
-            <div className="pipeline-energy-track" aria-hidden="true">
-              <span className="pipeline-energy-packet" />
-            </div>
-            {workflowPipeline.map((step, idx) => {
-              const isLinked =
-                hoveredDivision && step.owner.toLowerCase().includes(hoveredDivision.toLowerCase());
-              return (
-                <div
-                  key={idx}
-                  className={`bento-pipeline-step ${isLinked ? 'is-linked-active' : ''}`}
-                >
-                  <div className="bento-pipeline-step-top">
-                    <span className="bento-pipeline-index">Langkah 0{idx + 1}</span>
-                    <span className="bento-pipeline-owner">{step.owner}</span>
-                  </div>
-                  <h4 className="bento-pipeline-name">{step.step}</h4>
-                  <p className="bento-pipeline-desc">{step.desc}</p>
-                </div>
-              );
-            })}
-          </div>
+          <h2 className="bento-row-title">Program Kerja Unit Infokom</h2>
         </div>
 
-        {/* Full Row Header: Work Programs */}
-        <div className="bento-full-row-header">
-          <span className="bento-pill-tag">
-            <Icons.Target size={12} /> PROGRAM KERJA
-          </span>
-          <h2 className="bento-row-title">Katalog Program Kerja Unit Infokom</h2>
-        </div>
-
-        {/* Bento 6: Work Programs Mosaic (Span 3) */}
-        <div
-          className="bento-card bento-proker-card stagger-item"
-          onPointerMove={handlePointerMove}
-          onPointerLeave={handlePointerLeave}
-        >
+        <div className="bento-card bento-glass-smoked bento-proker-card stagger-item">
           <div className="bento-proker-header-flex">
             <div>
-              <div className="bento-card-meta" style={{ marginBottom: '0.4rem' }}>
-                <span className="bento-pill-tag">
-                  <Icons.Target size={12} /> KATALOG PROKER
-                </span>
-                <span className="bento-badge-outline">{animatedProkerCount} PROGRAM</span>
-              </div>
               <h3 className="bento-card-title">
-                {activeYear === '2026' ? 'Kabinet Eskalasi Karya (2026)' : 'Kabinet Sinergi Pradipa (2025)'}
+                {activeYear === '2026' ? 'Eskalasi Karya (2026)' : 'Sinergi Pradipa (2025)'}
               </h3>
               <p className="bento-card-desc" style={{ marginBottom: 0 }}>
                 {activeYear === '2026'
                   ? 'Fokus pada automasi data, konten multimedia kreatif, dan digitalisasi layanan HIMASKOM.'
-                  : 'Fokus pada perintisan identitas media visual, podcast, dan restrukturisasi database unit.'}
+                  : 'Fokus pada perombakan identitas media visual, podcast, dan restrukturisasi database unit.'}
               </p>
             </div>
 
@@ -407,6 +602,7 @@ const LeadershipPage = () => {
                   playTick();
                   triggerHaptic(10);
                   setActiveYear('2026');
+                  setActiveProkerScale('ALL');
                 }}
               >
                 2026 (Eskalasi Karya)
@@ -420,6 +616,7 @@ const LeadershipPage = () => {
                   playTick();
                   triggerHaptic(10);
                   setActiveYear('2025');
+                  setActiveProkerScale('ALL');
                 }}
               >
                 2025 (Sinergi Pradipa)
@@ -427,16 +624,60 @@ const LeadershipPage = () => {
             </div>
           </div>
 
-          <div key={activeYear} className="bento-proker-mosaic">
-            {activePrograms.map((proker, idx) => (
+          <div className="bento-proker-intel-bar">
+            <div className="bento-proker-summary">
+              <div className="bento-proker-stat">
+                <span className="bento-proker-stat-label">Total Anggaran</span>
+                <span className="bento-proker-budget-total">{formatRupiah(prokerSummary.totalBudget)}</span>
+              </div>
+              <span className="bento-proker-stat-sep" aria-hidden="true" />
+              <span className="bento-proker-stat-text">
+                {activePrograms.length} Program · {prokerSummary.besarCount} Besar · {prokerSummary.sedangCount} Sedang · {prokerSummary.kecilCount} Kecil
+              </span>
+            </div>
+
+            <div className="bento-scale-filter" role="tablist" aria-label="Filter skala program kerja">
+              {PROKER_SCALE_FILTERS.map((scaleOpt) => {
+                const count =
+                  scaleOpt.id === 'ALL'
+                    ? activePrograms.length
+                    : scaleOpt.id === 'BESAR'
+                      ? prokerSummary.besarCount
+                      : scaleOpt.id === 'SEDANG'
+                        ? prokerSummary.sedangCount
+                        : prokerSummary.kecilCount;
+                return (
+                  <button
+                    key={scaleOpt.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeProkerScale === scaleOpt.id}
+                    className={`bento-scale-filter-btn ${activeProkerScale === scaleOpt.id ? 'active' : ''}`}
+                    onClick={() => {
+                      playTick();
+                      triggerHaptic(10);
+                      setActiveProkerScale(scaleOpt.id);
+                    }}
+                  >
+                    {scaleOpt.label} ({count})
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div key={`${activeYear}-${activeProkerScale}`} className="bento-proker-mosaic">
+            {visiblePrograms.map((proker, idx) => (
               <div
-                key={`${activeYear}-${idx}`}
-                className="bento-proker-tile stagger-item"
+                key={`${activeYear}-${proker.name}-${idx}`}
+                className="bento-proker-tile"
                 onPointerMove={handlePointerMove}
                 onPointerLeave={handlePointerLeave}
               >
                 <div className="bento-proker-tile-header">
-                  <span className="bento-scale-badge">{proker.scale}</span>
+                  <span className={`bento-scale-badge is-scale-${proker.scale.toLowerCase()}`}>
+                    {proker.scale}
+                  </span>
                   <span className="bento-budget-badge">{proker.budget}</span>
                 </div>
                 <h4 className="bento-proker-name">{proker.name}</h4>
@@ -450,45 +691,46 @@ const LeadershipPage = () => {
           </div>
         </div>
 
-        {/* Full Row Header: Tactical Pillars */}
-        <div className="bento-full-row-header">
-          <span className="bento-pill-tag">
-            <Icons.Shield size={12} /> 5 PILAR KEPEMIMPINAN TAKTIS
-          </span>
-          <h2 className="bento-row-title">Prinsip Komando & Manajemen 20+ Orang</h2>
+        <div id="chap-bacaan" className="bento-chapter-header">
+          <span className="bento-chapter-num">05</span>
+          <span className="bento-chapter-kicker">REFERENSI &amp; BACAAN</span>
+          <span className="bento-chapter-line" aria-hidden="true" />
         </div>
 
-        {/* Bento 7: 5 Tactical Pillars (Span 3 Each) */}
-        {leadershipPillars.map((pillar) => (
-          <div
-            key={pillar.id}
-            className="bento-card bento-pillar-card stagger-item"
-            onPointerMove={handlePointerMove}
-            onPointerLeave={handlePointerLeave}
-          >
-            <div className="bento-pillar-header">
-              <div>
-                <span className="bento-pill-tag" style={{ marginBottom: '0.4rem' }}>
-                  {pillar.badge}
-                </span>
-                <h3 className="bento-pillar-title">{pillar.title}</h3>
-                <div className="bento-pillar-subtitle">{pillar.subtitle}</div>
-              </div>
-              <div className="bento-pillar-num">{pillar.number}</div>
-            </div>
-
-            <p className="bento-pillar-desc">{pillar.desc}</p>
-
-            <ul className="bento-bullet-list">
-              {pillar.bullets.map((b, i) => (
-                <li key={i}>
-                  <Icons.Check size={14} />
-                  <span>{b}</span>
-                </li>
-              ))}
-            </ul>
+        <div className="bento-card bento-glass-luminous bento-reading-card stagger-item">
+          <div className="bento-reading-copy">
+            <h3 className="bento-card-title">Bahan Bacaan Persiapan</h3>
+            <p className="bento-card-desc" style={{ marginBottom: 0 }}>
+              kalo ebooks yang dulu aku baca waktu mimpin. kalo yang dari matkul, beberapa materi for leadership things yang guna buat nanti u leads ur unit
+            </p>
           </div>
-        ))}
+          <div className="bento-card-action bento-card-action--row">
+            <a
+              href={READING_DRIVE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bento-action-btn magnetic-btn"
+              onPointerMove={handleMagneticMove}
+              onPointerLeave={handleMagneticLeave}
+              onClick={() => {
+                playTick();
+                triggerHaptic(15);
+              }}
+            >
+              <Icons.Folder size={18} />
+              <span>Click sini yaa</span>
+              <Icons.ExternalLink size={14} />
+            </a>
+            <button
+              type="button"
+              className={`bento-secondary-btn ${copiedKey === 'reading-drive' ? 'is-copied' : ''}`}
+              onClick={() => handleCopyText('reading-drive', READING_DRIVE_URL)}
+            >
+              {copiedKey === 'reading-drive' ? <Icons.Check size={14} /> : <Icons.Copy size={14} />}
+              <span>{copiedKey === 'reading-drive' ? 'Link Disalin' : 'Salin Link'}</span>
+            </button>
+          </div>
+        </div>
 
       </div>
     </div>

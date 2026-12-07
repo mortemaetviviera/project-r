@@ -4,7 +4,6 @@
   flex-direction: column;
 }
 
-/* Landing Page Styles */
 .hero-section {
   position: relative;
   height: 60vh;
@@ -13,6 +12,7 @@
   flex-direction: column;
   justify-content: center;
   overflow: hidden;
+  isolation: isolate;
 }
 
 .hero-background {
@@ -52,7 +52,6 @@
   margin-bottom: 0.5rem;
 }
 
-/* Mobile Responsive Utility Classes */
 .bg-dark { background-color: #0B1120; }
 .bg-darker { background-color: #040B16; }
 
@@ -137,6 +136,14 @@
   opacity: 1;
 }
 
+@media (pointer: coarse), (max-width: 768px) {
+  .btn-info {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
 .rules-section {
   padding: 6rem 15%;
 }
@@ -145,7 +152,6 @@
   padding: 8rem 15%;
 }
 
-/* Media Queries for Mobile */
 @media (max-width: 768px) {
   
   .hero-content-right {
@@ -229,11 +235,118 @@
   background-color: rgba(255, 255, 255, 0.1);
 }
 
-/* ─── Modules Page & Masteran Page ─── */
-/* Full styles extracted to ModulesPage.css and MasteranPage.css */
-/* (imported directly in each page component) */
+.modules-page {
+  position: relative;
+  min-height: 100vh;
+  padding: 6.5rem 1.5rem 6rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-x: clip;
+}
 
-/* Shared header-nav: used by Rules, Modules, Masteran */
+.living-canvas-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100lvh;
+  z-index: -2;
+  pointer-events: none;
+  overflow: hidden;
+  transform: translateZ(0);
+}
+
+.living-canvas-picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.living-canvas-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+.living-canvas-photo--sunset {
+  object-position: center 50%;
+  filter: brightness(0.76) contrast(1.03) saturate(1.08);
+  opacity: 0.86;
+}
+
+@media (max-width: 900px) {
+  .living-canvas-photo--sunset {
+    object-position: center 56%;
+  }
+}
+
+.living-canvas-scrim,
+.living-canvas-glow,
+.living-canvas-grid,
+.living-canvas-scroll-veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.living-canvas-grid {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+  background-size: 28px 28px;
+  opacity: 0.32;
+  -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 45%, #000 35%, transparent 100%);
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 45%, #000 35%, transparent 100%);
+}
+
+.living-canvas-scroll-veil {
+  background: #030811;
+  opacity: 0.08;
+}
+
+@supports (animation-timeline: scroll()) {
+  .living-canvas-scroll-veil {
+    opacity: 0;
+    animation: livingCanvasVeilDeepen linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0px 650px;
+  }
+
+  @keyframes livingCanvasVeilDeepen {
+    from { opacity: 0; }
+    to { opacity: var(--veil-max, 0.28); }
+  }
+}
+
+.modules-title {
+  text-align: center;
+  margin-bottom: 3rem;
+  font-size: 2.5rem;
+  color: var(--color-text-light);
+  font-weight: bold;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5));
+}
+
+.group-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.group-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .header-nav {
   position: absolute;
   top: 2rem;
@@ -249,69 +362,6 @@
   justify-content: space-between;
 }
 
-/* Bento grid + pill + search + copy → MasteranPage.css */
-
-/* Floating Navigation Bar */
-.floating-nav-container {
-  position: fixed;
-  top: 18px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 1000;
-  width: max-content;
-  max-width: calc(100% - 2rem);
-}
-
-.floating-nav-pill {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  background: rgba(15, 23, 42, 0.88);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  padding: 0.4rem 0.6rem;
-  border-radius: 9999px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55);
-}
-
-.floating-nav-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.45rem 0.95rem;
-  border-radius: 9999px;
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: #94A3B8;
-  text-decoration: none;
-  transition: all 0.2s ease;
-  white-space: nowrap;
-}
-
-.floating-nav-link:hover {
-  color: #f2f2f2;
-  background: rgba(255, 255, 255, 0.08);
-}
-
-.floating-nav-link.active {
-  color: #f2f2f2;
-  background: var(--theme-accent-subtle2);
-  border: 1px solid var(--theme-accent-border);
-  box-shadow: 0 0 14px var(--theme-accent-subtle2);
-  transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
-}
-
-.nav-icon {
-  font-size: 0.95rem;
-  line-height: 1;
-}
-
-/* Module card completion + progress dashboard → ModulesPage.css */
-/* Masteran search/filter + bento + copy-link → MasteranPage.css */
-
-
-/* Back To Top Floating Button */
 .back-to-top-btn {
   position: fixed;
   bottom: 2rem;
@@ -319,9 +369,9 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: rgba(25, 27, 51, 0.85);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(25, 27, 51, 0.72);
+  backdrop-filter: blur(18px) saturate(1.75);
+  -webkit-backdrop-filter: blur(18px) saturate(1.75);
   border: 1px solid var(--theme-accent-border);
   color: #f2f2f2;
   display: flex;
@@ -329,27 +379,80 @@
   justify-content: center;
   cursor: pointer;
   z-index: 10000;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--lg-pill-rim-shadow), 0 8px 24px rgba(0, 0, 0, 0.45);
   transition: all 0.25s ease, border-color 0.3s ease;
 }
 
 .back-to-top-btn:hover {
   transform: translateY(-3px);
   background: var(--theme-accent);
-  color: #ffffff;
+  color: var(--theme-accent-text, #040B16);
   box-shadow: 0 8px 25px var(--theme-accent-glow);
 }
 
+.page-intro-header {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto 2.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+}
 
-/* Masteran + Modules page styles → dedicated CSS files (imported in each page) */
+.page-intro-header .modules-title {
+  margin-bottom: 1.1rem;
+}
 
+.page-intro-note {
+  position: relative;
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 1.2rem 1.55rem;
+  border-radius: 16px;
+  background: rgba(10, 16, 30, 0.56);
+  -webkit-backdrop-filter: blur(12px) saturate(1.35);
+  backdrop-filter: blur(12px) saturate(1.35);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 28px rgba(0, 0, 0, 0.28);
+  overflow: hidden;
+}
+
+.page-intro-note::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(220px, 56%);
+  height: 2px;
+  border-radius: 0 0 9999px 9999px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--theme-accent, #EDB4C7) 35%,
+    var(--theme-accent-on-dark, var(--theme-accent, #EDB4C7)) 50%,
+    var(--theme-accent, #EDB4C7) 65%,
+    transparent 100%
+  );
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+.page-intro-note p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.75;
+  color: #E2E8F0;
+  text-align: left;
+  text-wrap: pretty;
+  letter-spacing: 0.005em;
+}
 
 @media (max-width: 768px) {
-  .nav-icon {
-    font-size: 0.85rem;
-  }
-
-  /* Back Button (.header-nav) on mobile */
   .modules-page .header-nav,
   .leadership-page .header-nav {
     position: static;
@@ -390,7 +493,7 @@
     white-space: nowrap;
   }
 
-  /* Prevent bottom content from being blocked by bottom floating navbar */
+  /* Leave room for the bottom floating navbar on mobile. */
   .modules-page {
     padding-top: max(1.5rem, env(safe-area-inset-top, 1.5rem));
     padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px));
@@ -401,11 +504,7 @@
     margin-bottom: 2rem;
   }
 
-  .progress-dashboard {
-    padding: 1.25rem 1.25rem;
-  }
-
-  /* Position back-to-top button safely above the bottom floating nav & safe area */
+  /* Keep back-to-top above the bottom floating nav and safe area. */
   .back-to-top-btn {
     bottom: calc(74px + env(safe-area-inset-bottom, 14px));
     right: 1.25rem;
@@ -414,19 +513,35 @@
   }
 }
 
-/* ─── Page Route Transition (Feature 2: Page Transitions) ─── */
-@keyframes pageEnter {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
+@media (max-width: 640px) {
+  .page-intro-header {
+    margin-bottom: 2rem;
   }
-  to {
-    opacity: 1;
-    transform: none;
+
+  .page-intro-header .modules-title {
+    margin-bottom: 0.85rem;
+  }
+
+  .page-intro-note {
+    padding: 1rem 1.15rem;
+    border-radius: 14px;
+  }
+
+  .page-intro-note p {
+    font-size: 0.88rem;
+    line-height: 1.68;
   }
 }
 
-/* ─── Native View Transitions API Integration ─── */
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 ::view-transition-old(root) {
   animation: 160ms cubic-bezier(0.4, 0, 1, 1) both fadeOutView;
 }
@@ -461,17 +576,12 @@
 }
 
 .page-route-transition {
-  animation: pageEnter 350ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  /* Ensure stacking context doesn't clip fixed children like FloatingNav */
+  animation: pageEnter 280ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  /* Avoid creating a stacking context that clips fixed children like FloatingNav. */
   position: relative;
   z-index: 0;
 }
 
-/* ============================================================
-   Bento 2.0 (Concept A): Spatial Depth, Film Grain & Specular Glow
-   ============================================================ */
-
-/* ─── Cinematic Procedural Film Grain ─── */
 .film-grain {
   position: fixed;
   inset: 0;
@@ -480,135 +590,105 @@
   pointer-events: none;
   z-index: 9998;
   opacity: 0.026;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
 }
 
-/* ─── Card Cursor Specular Light, Gyroscope & 3D Inertia Tilt ─── */
-.rule-card,
-.bento-box,
-.bento-card,
-.module-card,
-.track-progress-card {
+.rule-card {
   --mouse-x: 50%;
   --mouse-y: 50%;
   --rotate-x: 0deg;
   --rotate-y: 0deg;
   transform: perspective(900px)
-    rotateX(calc(var(--rotate-x, 0deg) + var(--gyro-rotate-x, 0deg) + var(--scroll-inertia, 0deg)))
-    rotateY(calc(var(--rotate-y, 0deg) + var(--gyro-rotate-y, 0deg)));
-  transform-style: preserve-3d;
+    rotateX(calc(var(--rotate-x, 0deg) + var(--scroll-inertia, 0deg)))
+    rotateY(var(--rotate-y, 0deg));
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
               opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1),
               filter 0.3s cubic-bezier(0.16, 1, 0.3, 1),
               box-shadow 0.3s ease;
-  will-change: transform, opacity;
+  transform-style: preserve-3d;
 }
 
-.rule-card:hover,
-.bento-box:hover,
-.bento-card:hover,
-.module-card:hover,
-.track-progress-card:hover {
-  transition-delay: 0s !important;
+.bento-card {
+  --mouse-x: 50%;
+  --mouse-y: 50%;
+  --rotate-x: 0deg;
+  --rotate-y: 0deg;
   transform: perspective(900px)
-    rotateX(calc(var(--rotate-x, 0deg) + var(--gyro-rotate-x, 0deg)))
-    rotateY(calc(var(--rotate-y, 0deg) + var(--gyro-rotate-y, 0deg)))
-    translateY(-4px);
+    rotateX(var(--rotate-x, 0deg))
+    rotateY(var(--rotate-y, 0deg));
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+              opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.3s ease;
+  transform-style: flat;
 }
 
-.rule-card:active,
-.bento-box:active,
-.bento-card:active,
-.module-card:active,
-.track-progress-card:active {
-  transition-delay: 0s !important;
-  transform: perspective(900px)
-    rotateX(calc(var(--rotate-x, 0deg) + var(--gyro-rotate-x, 0deg)))
-    rotateY(calc(var(--rotate-y, 0deg) + var(--gyro-rotate-y, 0deg)))
-    scale(0.97);
-  transition: transform 0.1s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
+@media (hover: hover) and (pointer: fine) {
+  .rule-card:hover,
+  .bento-card:hover {
+    transition-delay: 0s !important;
+    transform: perspective(900px)
+      rotateX(var(--rotate-x, 0deg))
+      rotateY(var(--rotate-y, 0deg))
+      translateY(-4px);
+  }
 
-.rule-card:hover::after,
-.bento-box:hover::after,
-.bento-card:hover::after,
-.module-card:hover::after,
-.track-progress-card:hover::after {
-  background: radial-gradient(
-    320px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-    var(--theme-accent-glow, rgba(164, 125, 171, 0.35)),
-    transparent 70%
-  ), #0F172A !important;
-}
-
-/* ─── System 6: Mobile Gyroscope Specular Sheen on Touch Devices ─── */
-@media (hover: none) and (pointer: coarse) {
-  .rule-card::after,
-  .bento-box::after,
-  .bento-card::after,
-  .module-card::after,
-  .track-progress-card::after {
+  .rule-card:hover::after {
     background: radial-gradient(
-      260px circle at var(--gyro-glare-x, 50%) var(--gyro-glare-y, 50%),
-      var(--theme-accent-subtle, rgba(164, 125, 171, 0.16)),
-      transparent 75%
+      320px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+      var(--theme-accent-glow, rgba(164, 125, 171, 0.35)),
+      transparent 70%
     ), #0F172A !important;
   }
 }
 
-/* ─── System 2: Holographic 3D Bento Multi-Layer Micro-Depth (~12px / ~6px) ─── */
+.rule-card:active,
+.bento-card:active {
+  transition-delay: 0s !important;
+  transform: perspective(900px)
+    rotateX(var(--rotate-x, 0deg))
+    rotateY(var(--rotate-y, 0deg))
+    scale(0.97);
+  transition: transform 0.1s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
 .rule-card h3,
-.module-card h4,
-.bento-box h3,
 .bento-card-title,
 .bento-division-name,
-.bento-proker-name,
-.bento-pillar-title,
-.track-name {
+.bento-proker-name {
   transform: translateZ(6px);
 }
 
 .group-icon,
 .bento-division-icon,
-.bento-value-icon-box,
-.track-icon-title img,
-.completion-badge {
+.bento-value-icon-box {
   transform: translateZ(12px);
 }
 
-.bento-pill,
 .bento-scale-badge,
 .bento-budget-badge {
   transform: translateZ(3px);
 }
 
-/* ─── System 3: Sibling Depth-of-Field Dimming (Spotlight Focus Mode) ─── */
 @media (hover: hover) and (pointer: fine) {
   .rules-grid:has(.rule-card:hover) .rule-card:not(:hover),
-  .modules-list:has(.module-card:hover) .module-card:not(:hover),
-  .masteran-bento:has(.bento-box:hover) .bento-box:not(:hover),
   .bento-proker-mosaic:has(.bento-proker-tile:hover) .bento-proker-tile:not(:hover),
   .bento-values-matrix:has(.bento-value-tile:hover) .bento-value-tile:not(:hover) {
-    opacity: 0.62;
-    filter: blur(0.3px);
+    opacity: 0.72;
     transform: perspective(900px) scale(0.985);
     transition-delay: 0s !important;
   }
 }
 
-/* ─── System 5: Unified Cascading Micro-Stagger Engine ─── */
-.stagger-item {
+.stagger-item:not(.is-inview) {
   opacity: 0;
   transform: perspective(900px) translateY(20px) scale(0.98);
 }
 
 .stagger-item.is-inview {
   opacity: 1;
-  transform: perspective(900px)
-    rotateX(calc(var(--rotate-x, 0deg) + var(--gyro-rotate-x, 0deg) + var(--scroll-inertia, 0deg)))
-    rotateY(calc(var(--rotate-y, 0deg) + var(--gyro-rotate-y, 0deg)))
-    translateY(0)
-    scale(1);
+  /* No scroll-inertia here: only .rule-card tilts on scroll. none avoids a permanent 3D containing block. */
+  transform: none;
   transition: opacity 0.48s cubic-bezier(0.16, 1, 0.3, 1),
               transform 0.48s cubic-bezier(0.16, 1, 0.3, 1),
               filter 0.3s cubic-bezier(0.16, 1, 0.3, 1),
@@ -616,7 +696,27 @@
   transition-delay: calc(var(--stagger-idx, 0) * 55ms);
 }
 
-/* ─── System 7: Magnetic Micro-Physics Controls ─── */
+.rule-card.is-inview {
+  transform: perspective(900px)
+    rotateX(calc(var(--rotate-x, 0deg) + var(--scroll-inertia, 0deg)))
+    rotateY(var(--rotate-y, 0deg));
+}
+
+.bento-card.stagger-item.is-inview {
+  transform: perspective(900px)
+    rotateX(var(--rotate-x, 0deg))
+    rotateY(var(--rotate-y, 0deg))
+    translateY(0)
+    scale(1);
+}
+
+.bento-cabinet-card.stagger-item.is-inview,
+.bento-tupoksi-card.stagger-item.is-inview,
+.bento-proker-card.stagger-item.is-inview,
+.bento-reading-card.stagger-item.is-inview {
+  transform: none;
+}
+
 .magnetic-btn {
   translate: var(--mag-x, 0px) var(--mag-y, 0px);
   transition: translate 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
@@ -639,12 +739,10 @@
   }
 }
 
-/* ─── System 10: Audio-Visual Coupled Synesthesia Border Flare ─── */
 .audio-pulse-active .lycoris-logo-icon {
   filter: drop-shadow(0 0 14px var(--theme-accent, #A47DAB)) brightness(1.25);
 }
 
-/* ─── The Lycoris Bloom Shockwave Ring (GPU-Accelerated) ─── */
 .bloom-shockwave-ring {
   position: fixed;
   width: 100px;
@@ -673,7 +771,6 @@
   }
 }
 
-/* ─── Recommendation 1: Interactive Ambient Fluid Aurora Mesh ─── */
 .ambient-aurora-mesh {
   position: fixed;
   inset: 0;
@@ -697,38 +794,18 @@
   animation: ambientAuroraBreathe 10s ease-in-out infinite alternate;
 }
 
-@media (hover: none) and (pointer: coarse) {
-  .ambient-aurora-mesh {
-    background:
-      radial-gradient(
-        380px circle at var(--gyro-glare-x, 50%) var(--gyro-glare-y, 35%),
-        var(--theme-accent-subtle, rgba(164, 125, 171, 0.16)),
-        transparent 72%
-      );
-  }
-}
-
 @keyframes ambientAuroraBreathe {
   0% { opacity: 0.35; }
   100% { opacity: 0.6; }
 }
 
-/* ─── Recommendation 3: Living Card Border Plasma Flow ─── */
-.rule-card::before,
-.bento-box::before,
-.bento-card::before,
-.module-card::before {
-  opacity: 0.18;
+@media (hover: hover) and (pointer: fine) {
+  .rule-card:hover::before,
+  .bento-card:hover::before {
+    opacity: 1;
+  }
 }
 
-.rule-card:hover::before,
-.bento-box:hover::before,
-.bento-card:hover::before,
-.module-card:hover::before {
-  opacity: 1;
-}
-
-/* ─── Recommendation 4: Localized Pointer Tap/Click Shockwave Ripple ─── */
 .tap-shockwave-ripple {
   position: fixed;
   width: 26px;
@@ -753,7 +830,6 @@
   }
 }
 
-/* ─── Recommendation 5: Desktop Velocity-Aware Magnetic Fluid Cursor Halo ─── */
 .cursor-fluid-halo {
   position: fixed;
   top: 0;
@@ -771,7 +847,6 @@
               height 0.24s cubic-bezier(0.34, 1.56, 0.64, 1),
               border-color 0.2s ease,
               background-color 0.2s ease;
-  will-change: transform, width, height;
 }
 
 .cursor-fluid-halo.is-interactive {
@@ -788,7 +863,6 @@
   }
 }
 
-/* ─── Recommendation 10: Milestone Celebration Confetti Sparkle Burst ─── */
 .milestone-confetti-container {
   position: fixed;
   width: 0;
@@ -824,15 +898,14 @@
   }
 }
 
-/* ─── Recommendation 13: Mobile PWA Elastic Pull-to-Refresh Bloom Indicator ─── */
 .ptr-bloom-indicator {
   --ptr-pull: 0px;
   --ptr-rot: 0deg;
   position: fixed;
   top: max(12px, env(safe-area-inset-top, 12px));
   left: 50%;
-  width: 38px;
-  height: 38px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
   background: rgba(15, 23, 42, 0.92);
   border: 1px solid var(--theme-accent-border, rgba(237, 180, 199, 0.45));
@@ -860,8 +933,10 @@
 }
 
 .ptr-flower-glyph {
-  font-size: 1.15rem;
-  color: var(--theme-accent, #EDB4C7);
+  width: 26px;
+  height: 26px;
+  display: block;
+  object-fit: contain;
   transform: rotate(var(--ptr-rot));
   transition: transform 0.2s ease;
 }
@@ -876,9 +951,129 @@
   100% { transform: rotate(360deg) scale(1); }
 }
 
-/* ─── Global Accessibility: Reduced Motion Compliance ─── */
+.scroll-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--theme-accent, #f2f2f2);
+  transform-origin: left center;
+  transform: scaleX(0);
+  z-index: 10001;
+  pointer-events: none;
+  display: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  .scroll-progress-bar {
+    display: block;
+    animation: scrollProgressGrow linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+@keyframes scrollProgressGrow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@media (hover: none), (pointer: coarse), (max-width: 768px) {
+  .film-grain,
+  .ambient-aurora-mesh,
+  .cursor-fluid-halo,
+  .rule-card::before,
+  .bento-card::before {
+    display: none !important;
+  }
+
+  :root .rule-card,
+  :root .bento-card,
+  :root .bento-proker-tile,
+  :root .studio-cockpit-card,
+  :root .milestone-row,
+  :root .studio-filter-bar,
+  :root .studio-milestone-banner,
+  :root .vault-shell,
+  :root .vault-command-bar,
+  :root .leader-chapter-dock,
+  :root .search-input,
+  :root .pinned-shelf,
+  :root .page-intro-note {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    transform: none;
+    transform-style: flat;
+  }
+
+  :root .bento-card {
+    background: rgba(13, 20, 38, 0.80);
+  }
+
+  :root .page-intro-note {
+    background: rgba(11, 18, 34, 0.84);
+  }
+
+  :root .studio-cockpit-card,
+  :root .studio-milestone-banner,
+  :root .vault-shell,
+  :root .vault-command-bar,
+  :root .leader-chapter-dock {
+    background: rgba(12, 19, 36, 0.86);
+  }
+
+  :root .milestone-row,
+  :root .studio-filter-bar {
+    background: rgba(12, 19, 36, 0.84);
+  }
+
+  :root .milestone-step.is-completed .milestone-row {
+    background: rgba(24, 24, 52, 0.88);
+  }
+
+  :root .search-input {
+    background: rgba(15, 21, 38, 0.80);
+  }
+
+  :root .pinned-shelf {
+    background: rgba(12, 19, 36, 0.84);
+  }
+
+  :root .stagger-item:not(.is-inview) {
+    transform: translate3d(0, 16px, 0);
+  }
+
+  :root .rule-card:active,
+  :root .bento-card:active,
+  :root .bento-proker-tile:active {
+    transform: scale(0.98);
+    transition: transform 0.1s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .rule-card h3,
+  .bento-card-title,
+  .bento-division-name,
+  .bento-proker-name,
+  .group-icon,
+  .bento-division-icon {
+    transform: none;
+  }
+
+  .text-aurora-kinetic,
+  .lycoris-logo-icon {
+    animation: none;
+  }
+
+  /* !important: ModulesPage.css loads later with equal specificity. */
+  .studio-title-rule::before,
+  .studio-title-rule::after {
+    animation: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .stagger-item,
+  .stagger-item:not(.is-inview),
   .stagger-item.is-inview {
     opacity: 1 !important;
     transform: none !important;
@@ -886,19 +1081,37 @@
   }
 
   .rule-card,
-  .bento-box,
   .bento-card,
-  .module-card,
-  .track-progress-card,
+  .bento-proker-tile,
   .magnetic-btn {
     transform: none !important;
     translate: none !important;
     transition: none !important;
   }
 
+  .bento-proker-mosaic,
+  .text-aurora-kinetic,
+  .studio-title-rule::before,
+  .studio-title-rule::after,
+  .lycoris-logo-icon,
+  .progress-fill::after,
+  .milestone-step.is-jump-highlighted .milestone-row::after,
+  .rule-scanner-beam,
+  .rule-card::before,
+  .bento-card::before {
+    animation: none !important;
+  }
+
+  .living-canvas-scroll-veil {
+    animation: none !important;
+    opacity: calc(var(--veil-max, 0.28) * 0.45) !important;
+  }
+
   .cursor-fluid-halo,
   .tap-shockwave-ripple,
-  .ambient-aurora-mesh {
+  .bloom-shockwave-ring,
+  .ambient-aurora-mesh,
+  .scroll-progress-bar {
     display: none !important;
   }
 }

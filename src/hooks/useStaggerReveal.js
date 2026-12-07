@@ -1,15 +1,5 @@
 import { useEffect, useRef } from 'react';
 
-/**
- * useStaggerReveal — Unified Cascading Micro-Stagger Engine
- *
- * Observes `.stagger-item` descendants inside the returned container ref.
- * Assigns batch-relative `--stagger-idx` so elements entering the viewport
- * together cascade smoothly without accumulating long delays down the page.
- *
- * @param {Array} deps - Optional dependency array to re-scan when filtered items change.
- * @returns {React.RefObject} containerRef
- */
 export function useStaggerReveal(deps = []) {
   const containerRef = useRef(null);
 

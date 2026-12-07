@@ -1,4 +1,3 @@
-/* Floating Navigation Bar */
 .floating-nav-container {
   position: fixed;
   top: 18px;
@@ -14,7 +13,6 @@
               opacity 0.3s ease;
 }
 
-/* ─── Concept C: Smart Scroll Morphing (Compact Mode) ─── */
 .floating-nav-container.is-compact {
   transform: translateX(-50%) translateY(-6px) scale(0.94);
   opacity: 0.88;
@@ -30,13 +28,13 @@
   display: flex;
   align-items: center;
   gap: 0.35rem;
-  background: rgba(15, 23, 42, 0.92);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(15, 23, 42, 0.62);
+  backdrop-filter: blur(20px) saturate(1.8) brightness(1.06);
+  -webkit-backdrop-filter: blur(20px) saturate(1.8) brightness(1.06);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   padding: 0.4rem 0.6rem;
   border-radius: 9999px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55);
+  box-shadow: var(--lg-pill-rim-shadow), 0 10px 36px rgba(0, 0, 0, 0.52);
 }
 
 .floating-nav-logo-link {
@@ -147,14 +145,13 @@
   color: currentColor;
 }
 
-/* ─── Concept C: Context-Aware Progress Chip ─── */
 .nav-progress-chip {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   background: var(--theme-accent-subtle);
   border: 1px solid var(--theme-accent-border);
-  color: var(--theme-accent-text, #f2f2f2);
+  color: var(--theme-accent-on-dark, #f2f2f2);
   padding: 0.25rem 0.65rem;
   border-radius: 9999px;
   font-size: 0.72rem;
@@ -170,7 +167,6 @@
   line-height: 1;
 }
 
-/* Mobile: Tab-Bar format with equal distribution & safe-area */
 @media (max-width: 768px) {
   .floating-nav-container {
     top: auto;
@@ -194,7 +190,8 @@
 
   .floating-nav-pill {
     padding: 0.28rem 0.35rem;
-    box-shadow: 0 10px 36px rgba(0, 0, 0, 0.78);
+    background: rgba(15, 23, 42, 0.84);
+    box-shadow: var(--lg-pill-rim-shadow), 0 10px 36px rgba(0, 0, 0, 0.78);
     border: 1px solid rgba(255, 255, 255, 0.18);
     width: 100%;
     justify-content: space-between;
@@ -221,14 +218,14 @@
     justify-content: center;
     gap: 1px;
     padding: 0.25rem 0.05rem;
-    min-height: 40px;
+    min-height: 44px;
     border-radius: 8px;
     white-space: nowrap;
     overflow: hidden;
   }
 
   .nav-label {
-    font-size: 0.55rem;
+    font-size: 0.6875rem;
     font-weight: 500;
     letter-spacing: 0;
     line-height: 1.1;
@@ -271,20 +268,20 @@
 
 @media (max-width: 360px) {
   .floating-nav-container {
-    width: calc(100% - 14px);
+    width: calc(100% - 8px);
   }
 
   .floating-nav-pill {
-    padding: 0.28rem 0.35rem;
-    gap: 2px;
+    padding: 0.28rem 0.15rem;
+    gap: 1px;
   }
 
   .nav-label {
-    font-size: 0.6rem;
+    font-size: 0.625rem;
+    letter-spacing: -0.02em;
   }
 }
 
-/* ─── System 4: Dynamic Island Jelly Elastic Stretch ─── */
 .floating-nav-pill.jelly-forward {
   animation: navJellyForward 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
@@ -323,13 +320,11 @@
   }
 }
 
-/* ─── System 10: Audio-Visual Synesthesia Nav Indicator Flare ─── */
 .audio-pulse-active .floating-nav-link.active {
   box-shadow: 0 0 22px var(--theme-accent-glow, rgba(164, 125, 171, 0.65));
   border-color: var(--theme-accent, #A47DAB);
 }
 
-/* ─── Recommendation 7: FloatingNav Mini Audio Equalizer Visualizer ─── */
 .floating-nav-sound-btn {
   gap: 4px;
 }
@@ -346,7 +341,8 @@
   height: 3px;
   border-radius: 1px;
   background: currentColor;
-  transition: height 0.2s ease, background-color 0.2s ease;
+  transform-origin: bottom;
+  transition: transform 0.2s ease, background-color 0.2s ease;
 }
 
 .floating-nav-sound-btn.is-active .eq-bar {
@@ -363,16 +359,15 @@
 }
 
 .audio-pulse-active .floating-nav-sound-btn.is-active .eq-bar {
-  height: 11px !important;
+  transform: scaleY(3.67) !important;
   box-shadow: 0 0 6px var(--theme-accent, #EDB4C7);
 }
 
 @keyframes eqBarIdle {
-  0% { height: 3px; }
-  100% { height: 9px; }
+  0% { transform: scaleY(1); }
+  100% { transform: scaleY(3); }
 }
 
-/* ─── Recommendation 14: Bottom Nav Bar Dynamic Pill Squash & Stretch ─── */
 @media (max-width: 768px) {
   .floating-nav-link.active {
     animation: mobileNavPillRubberband 340ms cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -409,3 +404,18 @@
 
 
 
+
+/* Expand touch hit area to 44px without changing visual size. */
+@media (pointer: coarse), (max-width: 768px) {
+  .header-nav .btn,
+  .floating-nav-sound-btn {
+    position: relative;
+  }
+
+  .header-nav .btn::after,
+  .floating-nav-sound-btn::after {
+    content: "";
+    position: absolute;
+    inset: -8px;
+  }
+}

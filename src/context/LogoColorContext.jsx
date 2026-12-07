@@ -8,7 +8,6 @@ const COLOR_HEX = {
   purple:'#A47DAB',
 };
 
-// Raw RGB channels used to build rgba() values for glow & subtle variants
 const COLOR_RGB = {
   white:  '242, 242, 242',
   red:    '220, 38, 38',
@@ -17,8 +16,14 @@ const COLOR_RGB = {
 
 const COLOR_TEXT = {
   white:  '#040B16', // dark slate for contrast on white background
-  red:    '#f2f2f2',
+  red:    '#ffffff', // pure white for 4.83:1 WCAG AA contrast on #dc2626
   purple: '#040B16', // dark slate for 6.4:1 WCAG AA contrast on #A47DAB lavender background
+};
+
+const COLOR_ON_DARK = {
+  white:  '#f2f2f2', // 10.48:1 on tinted dark
+  red:    '#f87171', // 5.90:1 on tinted dark, 6.45:1 on #0F172A
+  purple: '#c49bcc', // 6.26:1 on tinted dark
 };
 
 const COLOR_BORDER_GRADIENTS = {
@@ -55,14 +60,13 @@ export const LogoColorProvider = ({ children }) => {
   const currentHex   = COLOR_HEX[currentColor];
   const currentRgb   = COLOR_RGB[currentColor];
   const currentText  = COLOR_TEXT[currentColor];
+  const currentOnDark = COLOR_ON_DARK[currentColor];
 
-  // Inject CSS custom properties into :root whenever the color changes.
-  // All accent-driven styles in App.css / FloatingNav.css / HomePage.css
-  // read these variables so the entire theme shifts in one step.
   useEffect(() => {
     const root = document.documentElement;
     root.style.setProperty('--theme-accent',        currentHex);
     root.style.setProperty('--theme-accent-text',   currentText);
+    root.style.setProperty('--theme-accent-on-dark', currentOnDark);
     root.style.setProperty('--theme-accent-glow',   `rgba(${currentRgb}, 0.4)`);
     root.style.setProperty('--theme-accent-subtle',  `rgba(${currentRgb}, 0.15)`);
     root.style.setProperty('--theme-accent-subtle2', `rgba(${currentRgb}, 0.32)`);
@@ -70,7 +74,7 @@ export const LogoColorProvider = ({ children }) => {
     root.style.setProperty('--theme-accent-strong',  `rgba(${currentRgb}, 0.6)`);
     root.style.setProperty('--theme-accent-rgb',     currentRgb);
     root.style.setProperty('--theme-border-gradient', COLOR_BORDER_GRADIENTS[currentColor]);
-  }, [currentColor, currentHex, currentRgb, currentText]);
+  }, [currentColor, currentHex, currentRgb, currentText, currentOnDark]);
 
   const value = useMemo(
     () => ({ currentColor, currentHex, isAnimating, cycleColor }),

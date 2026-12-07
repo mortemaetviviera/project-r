@@ -2,17 +2,6 @@ import React from 'react';
 import { useLogoColor } from '../context/LogoColorContext';
 import '../styles/LogoIcon.css';
 
-/**
- * LogoIcon component
- *
- * Props:
- *  - staticColor: boolean — If true, logo stays white and does not participate in color cycling.
- *  - size: number — Width/height in px. Default: 28.
- *  - className: string — Extra CSS class.
- *
- * Color state is lifted into LogoColorContext so all instances sync globally.
- */
-
 const LOGO_SRC = {
   white: '/logo/logo-white.svg',
   red: '/logo/logo-red.svg',

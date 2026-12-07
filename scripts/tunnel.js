@@ -24,7 +24,7 @@ function wait(ms) {
 
 async function main() {
   console.log('\n======================================================');
-  console.log('   Starting Project R with Cloudflare Tunnel');
+  console.log('   Starting Project Higanbana with Cloudflare Tunnel');
   console.log('======================================================\n');
 
   let viteProcess = null;
@@ -42,7 +42,6 @@ async function main() {
 
     viteProcess.stdout.on('data', (data) => {
       const text = data.toString();
-      // Optional: forward vite messages or filter
       if (text.includes('ready in') || text.includes('Local:')) {
         process.stdout.write(`[vite] ${text.trim()}\n`);
       }
@@ -52,7 +51,6 @@ async function main() {
       process.stderr.write(`[vite error] ${data.toString()}`);
     });
 
-    // Wait until Vite is responding
     let attempts = 0;
     while (attempts < 20) {
       await wait(500);
@@ -64,7 +62,7 @@ async function main() {
 
   console.log('\n[cloudflared] Launching Cloudflare Tunnel (protocol: http2)...');
 
-  // Using --protocol http2 for maximum stability on Windows
+  // --protocol http2 avoids QUIC instability on Windows.
   const cfProcess = spawn(
     'npx',
     ['--yes', 'cloudflared', 'tunnel', '--url', LOCAL_URL, '--protocol', 'http2'],
@@ -107,7 +105,6 @@ async function main() {
           cfProcess.kill('SIGTERM');
         }
       } catch {
-        // ignore
       }
     }
     if (viteProcess && !viteProcess.killed) {
@@ -118,7 +115,6 @@ async function main() {
           viteProcess.kill('SIGTERM');
         }
       } catch {
-        // ignore
       }
     }
     process.exit(0);

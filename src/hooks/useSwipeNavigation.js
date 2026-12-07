@@ -1,18 +1,22 @@
 import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
-import { useViewTransitionNavigate } from './viewTransitionNavigate';
-import { triggerHaptic } from './haptics';
-import { playTick } from './audio';
+import { useViewTransitionNavigate } from './useViewTransitionNavigate';
+import { triggerHaptic } from '../utils/haptics';
+import { playTick } from '../utils/audio';
 
-// Wakanit inactive, re-enable: add '/leader' at end.
-const ROUTE_ORDER = ['/', '/rules', '/modules', '/masteran'];
+const ROUTE_ORDER = ['/', '/rules', '/modules', '/masteran', '/leader'];
 
-/**
- * useSwipeNavigation — PWA Native Horizontal Edge-Swipe Gesture Hook
- *
- * Allows mobile/PWA users to flick left or right across the screen to transition
- * between primary routes cleanly with 12ms haptic feedback and directional dock stretch.
- */
+// Ignore swipes that start inside any element that can scroll sideways (dock, folder strip, tables).
+const inHorizontalScroller = (el) => {
+  for (; el && el !== document.body; el = el.parentElement) {
+    if (el.scrollWidth > el.clientWidth + 1) {
+      const ox = getComputedStyle(el).overflowX;
+      if (ox === 'auto' || ox === 'scroll') return true;
+    }
+  }
+  return false;
+};
+
 export function useSwipeNavigation() {
   const location = useLocation();
   const navigate = useViewTransitionNavigate();
@@ -24,12 +28,13 @@ export function useSwipeNavigation() {
     const handleTouchStart = (e) => {
       if (e.touches.length !== 1) return;
 
-      // Ignore swipes starting inside horizontal scroll tables or inputs
+      // Ignore swipes starting inside horizontal scrollers, inputs, or opt-out zones
       const target = e.target;
       const isScrollableOrInput =
         target &&
         typeof target.closest === 'function' &&
-        Boolean(target.closest('.bento-table-scroll, input, textarea, select'));
+        (Boolean(target.closest('input, textarea, select, [data-no-swipe]')) ||
+          inHorizontalScroller(target));
 
       const startX = e.touches[0].clientX;
       const isEdgeSwipe = startX < 24 || startX > window.innerWidth - 24;
@@ -49,13 +54,11 @@ export function useSwipeNavigation() {
       const dy = e.changedTouches[0].clientY - touchStartRef.current.y;
       const dt = Date.now() - touchStartRef.current.time;
 
-      // Fast horizontal flick: < 450ms, |dx| > 65px, |dy| < 40px
       if (dt < 450 && Math.abs(dx) > 65 && Math.abs(dy) < 40) {
         const currentIndex = ROUTE_ORDER.indexOf(location.pathname);
         if (currentIndex === -1) return;
 
         if (dx < 0 && currentIndex < ROUTE_ORDER.length - 1) {
-          // Swipe Left -> Next Route
           const nextPath = ROUTE_ORDER[currentIndex + 1];
           triggerHaptic(12);
           playTick();
@@ -64,7 +67,6 @@ export function useSwipeNavigation() {
           );
           navigate(nextPath);
         } else if (dx > 0 && currentIndex > 0) {
-          // Swipe Right -> Previous Route
           const prevPath = ROUTE_ORDER[currentIndex - 1];
           triggerHaptic(12);
           playTick();

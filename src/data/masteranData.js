@@ -1,9 +1,3 @@
-﻿/**
- * masteranData.js
- * Static data for the Masteran archive page.
- * Extracted from MasteranPage.jsx for separation of concerns.
- */
-
 export const semestersData = [
   {
     id: 1,
@@ -81,33 +75,33 @@ export const semestersData = [
     id: 7,
     title: 'Semester 7',
     category: 'tingkat4',
-    link: null,
+    link: 'https://drive.google.com/drive/folders/1UvWCU__qLJdrQgVc4fSR64zm8aUdnX0X?usp=sharing',
     customMessage: 'lagi berjalan euy',
-    subjects: []
+    subjects: ['Keamanan Jaringan Komputer', 'Kecakapan Antar Personal', 'Pemrograman Jaringan', 'Perencanaan Sistem Teknologi Infomrasi']
   },
   {
     id: 8,
     title: 'Semester 8',
     category: 'tingkat4',
-    link: null,
+    link: 'https://drive.google.com/drive/folders/1yUWfVLcZLTX6EFzCHbgrGu-X76EipX1R?usp=sharing',
     customMessage: 'beloman nanti yee',
-    subjects: []
+    subjects: ['SIDANG']
   },
   {
     id: 'KP',
     title: 'Kerja Praktik',
     category: 'projects',
     link: 'https://drive.google.com/drive/folders/1fnP_Eii7z8yZX9U1jdZRgOOLyU_JS5aw?usp=sharing',
-    customMessage: 'masih nyari file yang hilang',
-    subjects: ['laporan kelompok', 'laporan pribadi', 'persuratan']
+    customMessage: 'laporan akhir cuma 2 tapi persuratan bejibun',
+    subjects: ['laporan kelompok', 'laporan pribadi']
   },
   {
     id: 'CP',
     title: 'Capstone',
     category: 'projects',
-    link: null,
-    customMessage: 'neraka terakhir masih on going',
-    subjects: ['c100', 'c200', 'c300']
+    link: 'https://drive.google.com/drive/folders/1o7JdMxmwAZCc-AysfDCqAkN3pCVZQLv-?usp=sharing',
+    customMessage: 'otewe TA',
+    subjects: ['c100', 'c200', 'c300', 'c400', 'c500']
   }
 ];
 

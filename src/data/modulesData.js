@@ -1,10 +1,3 @@
-﻿/**
- * modulesData.js
- * Static data for the Modules learning page.
- * Extracted from ModulesPage.jsx for separation of concerns.
- */
-
-/** Google Drive links for each module (material + submission folder). */
 export const linksData = {
   1:  { module: 'https://drive.google.com/drive/folders/1Kw2ZScwOXzsJOFSq-8HxrKynFN3EtT3R',                            submission: 'https://drive.google.com/drive/folders/1h8Cr3hRUJHkyM0kkmywVL_qsolyo2cel' },
   2:  { module: 'https://drive.google.com/drive/folders/19soTOKpdoPQe21JMeql5vgfNSoMGUN73',                            submission: 'https://drive.google.com/drive/folders/1AzL6ut9VJmGm2XmgjZT8hk39zwhdBrun' },
@@ -18,11 +11,50 @@ export const linksData = {
   10: { module: 'https://drive.google.com/drive/folders/1OUrrDTnquCO277hJMQTGhD-OJk1zmBzK',                            submission: 'https://drive.google.com/drive/folders/1C57ikqhh95zAWqhWKx4_WXF7aQGgJpvu' },
 };
 
-/** localStorage key for persisting module completion state. */
 export const STORAGE_KEY = 'lycoris_modules_progress';
+export const META_STORAGE_KEY = 'lycoris_modules_meta';
+export const NOTES_STORAGE_KEY = 'lycoris_modules_notes';
 
-/** Module numbers belonging to the Figma track. */
 export const figmaModules = [1, 2, 3, 4, 5];
 
-/** Module numbers belonging to the Photoshop track. */
 export const psModules = [6, 7, 8, 9, 10];
+
+function readStoredJsonObject(key) {
+  try {
+    const saved = localStorage.getItem(key);
+    if (!saved) return {};
+    const parsed = JSON.parse(saved);
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+export const readStoredProgress = () => readStoredJsonObject(STORAGE_KEY);
+
+export const readStoredMeta = () => readStoredJsonObject(META_STORAGE_KEY);
+
+export const readStoredNotes = () =>
+  Object.fromEntries(
+    Object.entries(readStoredJsonObject(NOTES_STORAGE_KEY)).filter(([, v]) => typeof v === 'string'),
+  );
+
+// Caps revision-note length to keep localStorage writes well under quota.
+export const NOTE_MAX_LENGTH = 500;
+
+export function formatShortDate(date = new Date()) {
+  try {
+    return date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+  } catch {
+    return `${date.getDate()}/${date.getMonth() + 1}`;
+  }
+}
+
+export function getModuleInfo(num) {
+  const isFigma = num <= 5;
+  return {
+    week: num,
+    track: isFigma ? 'Figma' : 'Photoshop',
+    isOptional: !isFigma,
+  };
+}

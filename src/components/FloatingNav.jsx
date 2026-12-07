@@ -1,14 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { useViewTransitionNavigate } from '../utils/viewTransitionNavigate';
+import { useViewTransitionNavigate } from '../hooks/useViewTransitionNavigate';
 import LogoIcon from './LogoIcon';
 import { isSoundEnabled, setSoundEnabled, playTick } from '../utils/audio';
 import { triggerHaptic } from '../utils/haptics';
 import { handleMagneticMove, handleMagneticLeave } from '../utils/pointerMove';
-import { STORAGE_KEY, figmaModules, psModules } from '../data/modulesData';
+import { prefetchRoute } from '../utils/routePrefetch';
+import { readStoredProgress, figmaModules, psModules } from '../data/modulesData';
 import '../styles/FloatingNav.css';
 
-/* Minimalist B&W Monochrome SVG Icons */
 const HomeIcon = ({ size = 18 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-5h-4v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z" />
@@ -57,7 +57,7 @@ const SoundOffIcon = ({ size = 16 }) => (
   </svg>
 );
 
-const _LeadershipIcon = ({ size = 18 }) => (
+const LeadershipIcon = ({ size = 18 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M12 2L2 7l10 5 10-5-10-5z" />
     <polyline points="2 17 12 22 22 17" />
@@ -69,8 +69,8 @@ const navItems = [
   { path: '/', label: 'Home', Icon: HomeIcon },
   { path: '/rules', label: 'Rules', Icon: RulesIcon },
   { path: '/modules', label: 'Modul', Icon: ModulIcon },
-  { path: '/masteran', label: 'Master', Icon: MasteranIcon }
-  // Wakanit inactive, re-enable: { path: '/leader', label: 'Wakanit', Icon: _LeadershipIcon }
+  { path: '/masteran', label: 'Masteran', Icon: MasteranIcon },
+  { path: '/leader', label: 'Wakanit', Icon: LeadershipIcon }
 ];
 
 const FloatingNav = () => {
@@ -80,14 +80,7 @@ const FloatingNav = () => {
   const [isCompact, setIsCompact] = useState(false);
   const [jellyClass, setJellyClass] = useState('');
   const jellyTimerRef = useRef(null);
-  const [moduleProgress, setModuleProgress] = useState(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      return saved ? JSON.parse(saved) : {};
-    } catch {
-      return {};
-    }
-  });
+  const [moduleProgress, setModuleProgress] = useState(() => readStoredProgress());
 
   const triggerJelly = (direction) => {
     const cls = direction === 'backward' ? 'jelly-backward' : 'jelly-forward';
@@ -98,15 +91,9 @@ const FloatingNav = () => {
     }, 360);
   };
 
-  // Listen for progress updates and swipe navigation direction
   useEffect(() => {
     const handleProgressUpdate = () => {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        setModuleProgress(saved ? JSON.parse(saved) : {});
-      } catch {
-        // Ignore storage read errors in restricted browsing modes
-      }
+      setModuleProgress(readStoredProgress());
     };
 
     const handleNavDirection = (e) => {
@@ -124,7 +111,6 @@ const FloatingNav = () => {
     };
   }, []);
 
-  // Smart Morphing Scroll Listener
   useEffect(() => {
     let lastScrollY = window.scrollY;
     let ticking = false;
@@ -136,7 +122,6 @@ const FloatingNav = () => {
           const currentScrollY = window.scrollY;
           const diff = currentScrollY - lastScrollY;
 
-          // Compact when scrolling down past 160px; expand when scrolling up or near top
           if (currentScrollY > 160 && diff > 8) {
             setIsCompact(true);
           } else if (diff < -12 || currentScrollY <= 80) {
@@ -178,7 +163,6 @@ const FloatingNav = () => {
       aria-label="Main Navigation"
     >
       <div className={`floating-nav-pill ${jellyClass}`}>
-        {/* Brand logo — clickable color cycler with magnetic pull */}
         <div
           className="floating-nav-logo-link magnetic-btn"
           aria-label="Change Theme Color"
@@ -188,7 +172,6 @@ const FloatingNav = () => {
           <LogoIcon size={30} staticColor={false} />
         </div>
 
-        {/* Concept C: Context-Aware Progress Chip on /modules */}
         {isModulesPage && (
           <div
             className="nav-progress-chip"
@@ -208,6 +191,9 @@ const FloatingNav = () => {
               <NavLink
                 key={item.path}
                 to={item.path}
+                onMouseEnter={() => prefetchRoute(item.path)}
+                onFocus={() => prefetchRoute(item.path)}
+                onTouchStart={() => prefetchRoute(item.path)}
                 onClick={(e) => {
                   playTick();
                   if (location.pathname !== item.path) {

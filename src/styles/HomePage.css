@@ -1,10 +1,7 @@
-/* Mntn.css */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-
 .mntn-container {
   font-family: 'Inter', sans-serif;
   color: #f2f2f2;
-  background-color: #030811; /* Very dark blue matching the image */
+  background-color: #030811;
   min-height: 100vh;
 }
 
@@ -30,7 +27,6 @@
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95), 0 0 16px var(--theme-accent-glow, rgba(164, 125, 171, 0.6));
 }
 
-/* Logo + wordmark flex row — Header */
 .mntn-logo-group {
   display: flex;
   align-items: center;
@@ -40,7 +36,6 @@
   transition: transform 0.25s ease;
 }
 
-/* Logo + wordmark stack — Footer */
 .mntn-footer-logo-group {
   display: flex;
   flex-direction: column;
@@ -49,8 +44,6 @@
   margin-bottom: 16px;
 }
 
-
-/* Hero Section with Parallax Effect */
 .mntn-hero {
   position: relative;
   height: 100vh;
@@ -69,9 +62,12 @@
   height: 100%;
   background-size: cover;
   background-position: center;
-  background-image: url('/mntn-hero.png'); 
+  background-image: url('/images/home-hero.png');
+  background-image: image-set(
+    url('/images/home-hero.webp') type('image/webp'),
+    url('/images/home-hero.png') type('image/png')
+  );
   z-index: 1;
-  will-change: transform;
   transform: scale(1.04);
   animation: heroBgIntro 2.2s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
@@ -80,12 +76,10 @@
   0% {
     opacity: 0.35;
     transform: scale(1.12);
-    filter: blur(6px);
   }
   100% {
     opacity: 1;
     transform: scale(1.04);
-    filter: blur(0px);
   }
 }
 
@@ -105,7 +99,6 @@
   transition: background 1.2s ease;
 }
 
-/* ─── Concept D + Recommendation 8: Floating Romantic Embers with Wind Gust Scatter ─── */
 .hero-ambient-particles {
   --wind-x: 0px;
   --wind-y: 0px;
@@ -125,7 +118,6 @@
   opacity: 0;
   translate: var(--wind-x, 0px) var(--wind-y, 0px);
   transition: translate 0.45s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform, translate, opacity;
   animation: moteFloatUp 14s ease-in-out infinite;
 }
 
@@ -192,17 +184,14 @@
   transition: background 1.5s ease;
 }
 
-/* ─── Concept A: Staggered Hero Entrance Animations ─── */
 @keyframes heroStaggerReveal {
   0% {
     opacity: 0;
     transform: translate3d(0, 26px, 0) scale(0.97);
-    filter: blur(8px);
   }
   100% {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
-    filter: blur(0px);
   }
 }
 
@@ -260,10 +249,11 @@
   color: #f2f2f2;
   padding: 6px 16px;
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.45);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(12, 19, 36, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  backdrop-filter: blur(16px) saturate(1.75) brightness(1.06);
+  -webkit-backdrop-filter: blur(16px) saturate(1.75) brightness(1.06);
+  box-shadow: var(--lg-pill-rim-shadow), 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
 .hero-scroll-chevron {
@@ -284,7 +274,6 @@
   }
 }
 
-/* ─── Hero Flower Elastic Pulse & Bloom Aura Ring ─── */
 .hero-flower-aura-wrapper {
   position: relative;
   display: block;
@@ -323,31 +312,25 @@
   stroke-width: 2px;
   stroke-dasharray: 80 360;
   stroke-linecap: round;
-  filter: drop-shadow(0 0 10px var(--theme-accent-glow, rgba(164, 125, 171, 0.6)));
   animation: ringSpinPulse 6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
   transform-origin: center;
-  will-change: transform, stroke-dashoffset;
 }
 
 @keyframes ringSpinPulse {
   0% {
     transform: rotate(0deg);
-    stroke-dashoffset: 0;
     opacity: 0.5;
   }
   50% {
-    stroke-dashoffset: -120;
     opacity: 0.95;
     transform: rotate(180deg) scale(1.03);
   }
   100% {
     transform: rotate(360deg);
-    stroke-dashoffset: -440;
     opacity: 0.5;
   }
 }
 
-/* ─── Sections & Scroll-Triggered Reveal (Concept C) ─── */
 .mntn-section {
   --num-offset: 0px;
   padding: 100px 80px;
@@ -358,9 +341,11 @@
   margin: 0 auto;
   position: relative;
   z-index: 10;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 520px;
 }
 
-.mntn-section:nth-child(even) .mntn-section-content {
+.mntn-section:nth-of-type(even) .mntn-section-content {
   flex-direction: row-reverse;
 }
 
@@ -400,7 +385,6 @@
   user-select: none;
   pointer-events: none;
   transform: translate3d(0, var(--num-offset, 0px), 0);
-  will-change: transform;
   transition: color 0.45s ease, text-shadow 0.45s ease;
 }
 
@@ -449,7 +433,6 @@
   font-weight: 400;
 }
 
-/* ─── Concept B: 3D Specular Tilt & Glass Frame on Section Images ─── */
 .mntn-section-image-wrapper {
   flex: 1;
   position: relative;
@@ -478,18 +461,22 @@
   border: 1px solid rgba(255, 255, 255, 0.12);
   background: #0B1120;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
-  transform: perspective(950px)
-    rotateX(calc(var(--rotate-x, 0deg) + var(--gyro-rotate-x, 0deg) + var(--scroll-inertia, 0deg)))
-    rotateY(calc(var(--rotate-y, 0deg) + var(--gyro-rotate-y, 0deg)));
-  transform-style: preserve-3d;
   transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease, box-shadow 0.35s ease;
-  will-change: transform;
   cursor: pointer;
 }
 
-.mntn-image-card:hover {
-  border-color: var(--theme-accent-border, rgba(164, 125, 171, 0.55));
-  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.78), 0 0 28px var(--theme-accent-subtle, rgba(164, 125, 171, 0.24));
+@media (hover: hover) and (pointer: fine) {
+  .mntn-image-card {
+    transform: perspective(950px)
+      rotateX(calc(var(--rotate-x, 0deg) + var(--scroll-inertia, 0deg)))
+      rotateY(var(--rotate-y, 0deg));
+    transform-style: preserve-3d;
+  }
+
+  .mntn-image-card:hover {
+    border-color: var(--theme-accent-border, rgba(164, 125, 171, 0.55));
+    box-shadow: 0 28px 60px rgba(0, 0, 0, 0.78), 0 0 28px var(--theme-accent-subtle, rgba(164, 125, 171, 0.24));
+  }
 }
 
 .mntn-section-image {
@@ -523,13 +510,13 @@
   opacity: 1;
 }
 
-/* Specific Section Adjustments */
-.mntn-section:nth-child(even) .mntn-section-number {
+.mntn-section:nth-of-type(even) .mntn-section-number {
   left: -50px;
   right: auto;
 }
 
 .mntn-btn-primary {
+  min-height: 44px;
   background-color: var(--theme-accent);
   color: var(--theme-accent-text, #f2f2f2);
   padding: 11px 28px;
@@ -566,7 +553,6 @@
   transform: translateY(0) scale(0.97);
 }
 
-/* Footer */
 .mntn-footer {
   position: relative;
   padding: 90px 20px calc(96px + env(safe-area-inset-bottom, 14px));
@@ -611,7 +597,6 @@
   z-index: 1;
 }
 
-/* ─── Concept A: Ambient Infinite Marquee Ribbon with Feathered Mask ─── */
 .ambient-marquee-ribbon {
   width: 100%;
   overflow: hidden;
@@ -660,7 +645,6 @@
   100% { transform: translateX(-33.333%); }
 }
 
-/* ─── Concept C: Scroll-Driven Storyline Narrative Rail ─── */
 .storyline-rail-container {
   --rail-progress: 0;
   position: relative;
@@ -693,7 +677,6 @@
     var(--theme-accent, #A47DAB) 100%
   );
   box-shadow: 0 0 14px var(--theme-accent-glow, rgba(164, 125, 171, 0.7));
-  will-change: transform;
 }
 
 .storyline-node-dot {
@@ -715,7 +698,7 @@
 
 .mntn-section.is-inview .storyline-node-dot {
   border-color: var(--theme-accent, #A47DAB);
-  color: var(--theme-accent, #f2f2f2);
+  color: var(--theme-accent-on-dark, #f2f2f2);
   box-shadow: 0 0 16px var(--theme-accent-glow);
 }
 
@@ -727,7 +710,7 @@
 
 @media (max-width: 1024px) {
   .storyline-track-line {
-    left: 24px;
+    left: 28px;
     transform: none;
   }
 }
@@ -768,17 +751,51 @@
     font-size: 14px;
     letter-spacing: 1.5px;
   }
+  .storyline-track-line {
+    left: 14px;
+  }
+  .storyline-track-fill {
+    box-shadow: 0 0 8px var(--theme-accent-glow, rgba(164, 125, 171, 0.55));
+  }
   .mntn-section {
-    padding: 72px 28px;
+    padding: 64px 20px 64px 48px;
+  }
+  .mntn-section-content {
+    align-items: flex-start;
+    gap: 36px;
+  }
+  .mntn-section-text,
+  .mntn-section-image-wrapper {
+    width: 100%;
+    max-width: 100%;
   }
   .mntn-section-number {
-    font-size: 115px;
-    top: -65px;
-    left: -20px !important;
+    font-size: 96px;
+    top: -52px;
+    left: 0 !important;
+  }
+  .mntn-section-title {
+    font-size: clamp(1.75rem, 7vw, 2.25rem);
+    margin-bottom: 16px;
+  }
+  .ambient-mote {
+    box-shadow: none;
+  }
+  .ambient-mote:nth-child(n+7) {
+    display: none;
+  }
+  .ambient-marquee-ribbon {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgba(10, 16, 29, 0.92);
+  }
+  .mntn-hero-prompt {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgba(15, 23, 42, 0.84);
   }
 }
 
-/* Accessibility: Respect Reduced Motion Preferences */
 @media (prefers-reduced-motion: reduce) {
   .mntn-hero-bg,
   .hero-stagger-1,
@@ -786,6 +803,8 @@
   .hero-stagger-3,
   .hero-stagger-4,
   .ambient-mote,
+  .flower-ring-pulse,
+  .marquee-track,
   .hero-scroll-chevron,
   .mntn-footer-ambient-glow {
     animation: none !important;

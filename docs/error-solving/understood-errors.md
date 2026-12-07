@@ -27,7 +27,7 @@
 ### Touch PointerMove Sticky State (`pointerleave` Not Firing on Finger Lift)
 - **What looks correct**: Attaching `onPointerMove` and `onPointerLeave` to cards and magnetic buttons to drive CSS custom properties (`--mag-x`, `--mag-y`, `--rotate-x`, `--rotate-y`).
 - **Why it's wrong**: On touchscreens (`e.pointerType === 'touch'`), tapping or dragging fires `pointermove`, but lifting the finger does not reliably fire `pointerleave` in mobile browsers, leaving buttons stuck off-center and 3D cards permanently tilted.
-- **Correct approach**: Guard `pointermove` tilt/magnetic handlers with `if (e.pointerType === 'touch') return;` (since mobile already uses device orientation / gyroscope parallax) and add `@media (hover: none), (pointer: coarse)` CSS resets.
+- **Correct approach**: Guard `pointermove` tilt/magnetic handlers with `if (e.pointerType === 'touch') return;` and add `@media (hover: none), (pointer: coarse)` CSS resets.
 
 ### iOS Safari Auto-Zoom on Sub-16px Form Inputs
 - **What looks correct**: Styling search bars or text inputs with `font-size: 0.95rem` (`15.2px`) to match compact card typography.
