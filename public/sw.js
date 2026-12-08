@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lycoris-cache-v15';
+const CACHE_NAME = 'lycoris-cache-v16';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
